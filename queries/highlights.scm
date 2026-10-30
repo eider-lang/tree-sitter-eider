@@ -194,6 +194,9 @@
   "as"
 ] @keyword.operator
 
+(import_declaration
+  "as" @keyword.import)
+
 [
   (visibility_modifier)
   (inout_modifier)
