@@ -1,0 +1,123 @@
+# tree-sitter-eider
+
+A [tree-sitter](https://tree-sitter.github.io/) grammar for **Eider** (pronounced
+*EYE-der*), the compiled, type-safe language that emits portable C11.
+
+The grammar follows the self-hosted compiler's recursive-descent parser
+(`eider-lang/compiler/parse.ei`), its lexer (`lex.ei`) and its AST (`ast.ei`); node names are
+readable versions of the AST kinds (`IFn` → `function_declaration`, `EMethod` →
+`method_call_expression`, `PVariant` → `variant_pattern`, ...).
+
+## What it covers
+
+- **Items**: `module a.b`, `import "path.ei" [as alias]`, `[pub] type` records
+  (`{ a: T, b: U }`, comma- or newline-separated) and sum types (`| A | B(x: T, U)`, one per
+  line or inline), generics with bounds (`[T: A + alias.B]`), functions with `pub`,
+  `extern "c"`, `export`, `unsafe`, `inout` and `self` parameters, `-> T`, `uses cap, ...`
+  (signatures may span lines), traits (signatures and default bodies), `impl[T] Trait for T`,
+  `const` / `comptime`, `test "name" { }`.
+- **Types**: names, `alias.Name`, `Name[A, B]`, `[T; n]`, `()`, `(A, B)`, `(A,)`, `(A)`,
+  `fn(A, B) -> R`.
+- **Statements**: `let` / `var` (with a type or a tuple pattern), `=` `+=` `-=` `*=` `/=`
+  `%=`, `while`, `for x in a..b`, `for x in xs`, `return`, `break`, `continue`,
+  `assert cond[, "message"]`, expression statements.
+- **Expressions**: every binary operator with parse.ei's precedence (`||` < `&&` <
+  comparisons < `+ - +% -%` < `* / % *%` < `as` < unary `- !` < postfix), calls with `inout`
+  arguments, method calls, fields (`.name`, `.0`), indexing, `?`, arrays, `[x; n]`, tuples,
+  blocks, `unsafe { }`, lambdas (`|a, b: T| -> R body`, `|| body`), `if` / `else if` /
+  `else`, `if let`, `match` with `|` alternatives and statement arms (`=> return x`).
+- **Patterns**: `_`, names, `a.b.C`, integers (also negative), strings, booleans,
+  `Variant(p, ...)`, tuples.
+- **Lexical**: identifiers, decimal and hex integers with `_`, strings with `\n \t \" \\`,
+  `//` and (non-nesting) `/* */` comments. Eider's keywords (all but `null`) are reserved, so `let fn = 1`
+  is an error, as in the compiler.
+
+### Newlines
+
+Newlines terminate statements, match arms and items, but parse.ei skips them in many places
+(after binary operators and `=`, inside brackets, before a function body, ...). The external
+scanner (`src/scanner.c`, about 150 lines, documented at the top) emits a terminator token only
+when the parser can accept one at that point, so the newline is skipped wherever parse.ei
+calls `skip_nl`. It also mirrors parse.ei's look-aheads past newlines: a line break followed by
+`else`, `->` or `uses`, or between items by `{` or a variant's `|`, continues the construct.
+
+### Known approximations
+
+- `alias.f(x)` and `alias.Name` (through an import alias) parse as a method call and a field
+  access: unlike the compiler, the grammar can't know which names are import aliases. In a
+  type position `a.B` is always a qualified type.
+- The grammar accepts a few things the compiler rejects after parsing or in checks it makes
+  while parsing: bounds on a type declaration's parameters, an `extern` ABI other than `"c"`,
+  an `extern` function with a body, array lengths of 0 or above `u32`, integer literals too
+  large for `i128`, `null` (it parses as an identifier), and a newline before the `=` of a
+  `const`.
+
+## Building and testing
+
+The tree-sitter CLI is a pinned dev dependency (`tree-sitter-cli` 0.27.1); nothing is installed
+globally.
+
+```sh
+npm install                  # fetches the pinned CLI into node_modules/
+npx tree-sitter generate     # grammar.js -> src/parser.c (committed)
+npx tree-sitter test         # test/corpus/*.txt
+npx tree-sitter parse FILE.ei
+npx tree-sitter highlight -p . FILE.ei
+scripts/check-repo.sh [path/to/eider-lang]
+```
+
+Without `npm install`, `npx tree-sitter-cli@0.27.1 <command>` does the same.
+
+`scripts/check-repo.sh` parses every `.ei` file of an eider-lang checkout (default
+`../eider-lang`, skipping `target/`, `.claude/` and `deps/`) and reports how many have
+`ERROR`/`MISSING` nodes. The compiler (`target/eiderc parse`, when built) decides which
+files are valid; the lex/parse error fixtures it rejects are counted separately. It exits 1 if
+any valid file fails to parse cleanly.
+
+## Neovim
+
+With nvim-treesitter on its `main` branch, declare the parser in a `User TSUpdate` autocmd
+and add the filetype:
+
+```lua
+vim.filetype.add({ extension = { ei = "eider" } })
+
+vim.api.nvim_create_autocmd("User", {
+  pattern = "TSUpdate",
+  callback = function()
+    require("nvim-treesitter.parsers").eider = {
+      install_info = { path = "~/workplace/tree-sitter-eider", queries = "queries" },
+      tier = 2,
+    }
+  end,
+})
+```
+
+Then `:TSInstall eider` (it runs `tree-sitter build`, so the CLI must be on `PATH`, e.g.
+`node_modules/.bin` of this repo). `queries = "queries"` symlinks this repo's `queries/`
+into nvim-treesitter's install directory, so query edits apply on the next start of Neovim. After a grammar change, rebuild with
+`:TSInstall! eider`. Enable the features for the filetype:
+
+```lua
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "eider",
+  callback = function()
+    vim.treesitter.start()
+    vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
+    vim.wo[0][0].foldmethod = "expr"
+    vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+    vim.bo.commentstring = "// %s"
+  end,
+})
+```
+
+(LazyVim does the `FileType` part itself for every installed parser.)
+
+Queries: `highlights.scm`, `locals.scm`, `folds.scm`, `indents.scm`, `injections.scm`
+(comments to the `comment` parser, if installed) and `textobjects.scm` (for
+nvim-treesitter-textobjects: functions, classes for types/traits/impls, parameters, calls,
+blocks, conditionals, loops, returns, assignments, statements, comments).
+
+## License
+
+MIT (see `LICENSE`). eider-lang has no license file, so MIT was chosen here.

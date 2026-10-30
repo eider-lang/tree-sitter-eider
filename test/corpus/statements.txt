@@ -1,0 +1,190 @@
+============================================================
+Let and var
+============================================================
+
+fn f() {
+    let a = 1; var b: i32 = 2
+    let (c, (d, _)) = (3, (4, 5))
+    var (e, f) =
+        (6, 7)
+    let _ = g()
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (integer_literal))
+      (let_declaration
+        (mutable_specifier)
+        (identifier)
+        (type_identifier)
+        (integer_literal))
+      (let_declaration
+        (tuple_pattern
+          (identifier)
+          (tuple_pattern
+            (identifier)
+            (wildcard_pattern)))
+        (tuple_expression
+          (integer_literal)
+          (tuple_expression
+            (integer_literal)
+            (integer_literal))))
+      (let_declaration
+        (mutable_specifier)
+        (tuple_pattern
+          (identifier)
+          (identifier))
+        (tuple_expression
+          (integer_literal)
+          (integer_literal)))
+      (let_declaration
+        (identifier)
+        (call_expression
+          (identifier)
+          (arguments))))))
+
+============================================================
+Assignments
+============================================================
+
+fn f() {
+    b = 1
+    b += 1
+    b -= 1
+    b *= 2
+    b /= 2
+    b %= 2
+    xs[0] = b
+    p.x =
+        3
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (assignment_statement
+        (identifier)
+        (integer_literal))
+      (assignment_statement
+        (identifier)
+        (integer_literal))
+      (assignment_statement
+        (identifier)
+        (integer_literal))
+      (assignment_statement
+        (identifier)
+        (integer_literal))
+      (assignment_statement
+        (identifier)
+        (integer_literal))
+      (assignment_statement
+        (identifier)
+        (integer_literal))
+      (assignment_statement
+        (index_expression
+          (identifier)
+          (integer_literal))
+        (identifier))
+      (assignment_statement
+        (field_expression
+          (identifier)
+          (field_identifier))
+        (integer_literal)))))
+
+============================================================
+Loops
+============================================================
+
+fn f() {
+    while b < 10 { b += 1 }
+    for i in 0..10 { continue }
+    for x in xs { break }
+    for i in a.len()..n * 2 {}
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (while_statement
+        (binary_expression
+          (identifier)
+          (integer_literal))
+        (block
+          (assignment_statement
+            (identifier)
+            (integer_literal))))
+      (for_statement
+        (identifier)
+        (range
+          (integer_literal)
+          (integer_literal))
+        (block
+          (continue_statement)))
+      (for_statement
+        (identifier)
+        (identifier)
+        (block
+          (break_statement)))
+      (for_statement
+        (identifier)
+        (range
+          (method_call_expression
+            (identifier)
+            (field_identifier)
+            (arguments))
+          (binary_expression
+            (identifier)
+            (integer_literal)))
+        (block)))))
+
+============================================================
+Return and assert
+============================================================
+
+fn f() -> i32 {
+    assert b > 0
+    assert b > 0, "positive"
+    if x { return }
+    return b
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (type_identifier)
+    (block
+      (assert_statement
+        (binary_expression
+          (identifier)
+          (integer_literal)))
+      (assert_statement
+        (binary_expression
+          (identifier)
+          (integer_literal))
+        (string_literal
+          (string_content)))
+      (expression_statement
+        (if_expression
+          (identifier)
+          (block
+            (return_statement))))
+      (return_statement
+        (identifier)))))

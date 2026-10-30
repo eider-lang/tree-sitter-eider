@@ -1,0 +1,74 @@
+============================================================
+Patterns
+============================================================
+
+fn f() {
+    match t {
+        (true, "s", n) => 1,
+        (false, _, -3) => 2
+        lex.Ident | lex.Int => 1
+        lex.Kind.Str => 2
+        Shape.Rect(w, h) => 3
+        Rect(_, (a, b)) => 4
+        other => 5
+    }
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (expression_statement
+        (match_expression
+          (identifier)
+          (match_block
+            (match_arm
+              (tuple_pattern
+                (boolean_literal)
+                (string_literal
+                  (string_content))
+                (identifier))
+              (integer_literal))
+            (match_arm
+              (tuple_pattern
+                (boolean_literal)
+                (wildcard_pattern)
+                (negative_literal
+                  (integer_literal)))
+              (integer_literal))
+            (match_arm
+              (scoped_identifier
+                (identifier)
+                (identifier))
+              (scoped_identifier
+                (identifier)
+                (identifier))
+              (integer_literal))
+            (match_arm
+              (scoped_identifier
+                (identifier)
+                (identifier)
+                (identifier))
+              (integer_literal))
+            (match_arm
+              (variant_pattern
+                (scoped_identifier
+                  (identifier)
+                  (identifier))
+                (identifier)
+                (identifier))
+              (integer_literal))
+            (match_arm
+              (variant_pattern
+                (identifier)
+                (wildcard_pattern)
+                (tuple_pattern
+                  (identifier)
+                  (identifier)))
+              (integer_literal))
+            (match_arm
+              (identifier)
+              (integer_literal))))))))

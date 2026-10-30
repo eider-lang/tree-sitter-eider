@@ -1,0 +1,82 @@
+============================================================
+Type forms
+============================================================
+
+fn types(a: [u8; 4], t: (i32, bool), one: (i32,), paren: (i32), u: (), f: fn(i32, str) -> bool, g: fn(), q: ast.Node, m: Map[str, List[i32]]) {}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (array_type
+          (type_identifier)
+          (integer_literal)))
+      (parameter
+        (identifier)
+        (tuple_type
+          (type_identifier)
+          (type_identifier)))
+      (parameter
+        (identifier)
+        (tuple_type
+          (type_identifier)))
+      (parameter
+        (identifier)
+        (parenthesized_type
+          (type_identifier)))
+      (parameter
+        (identifier)
+        (unit_type))
+      (parameter
+        (identifier)
+        (function_type
+          (function_type_parameters
+            (type_identifier)
+            (type_identifier))
+          (type_identifier)))
+      (parameter
+        (identifier)
+        (function_type
+          (function_type_parameters)))
+      (parameter
+        (identifier)
+        (scoped_type_identifier
+          (identifier)
+          (type_identifier)))
+      (parameter
+        (identifier)
+        (generic_type
+          (type_identifier)
+          (type_arguments
+            (type_identifier)
+            (generic_type
+              (type_identifier)
+              (type_arguments
+                (type_identifier)))))))
+    (block)))
+
+============================================================
+Function type returning a function type
+============================================================
+
+fn f(g: fn(i32) -> fn() -> i32) {}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (function_type
+          (function_type_parameters
+            (type_identifier))
+          (function_type
+            (function_type_parameters)
+            (type_identifier)))))
+    (block)))

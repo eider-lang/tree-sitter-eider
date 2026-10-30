@@ -1,0 +1,565 @@
+============================================================
+Literals
+============================================================
+
+fn f() {
+    let lits = (0x1F, 1_000, "a\"b\n\t\\", true, false)
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (tuple_expression
+          (integer_literal)
+          (integer_literal)
+          (string_literal
+            (string_content)
+            (escape_sequence)
+            (string_content)
+            (escape_sequence)
+            (escape_sequence)
+            (escape_sequence))
+          (boolean_literal)
+          (boolean_literal))))))
+
+============================================================
+Operator precedence
+============================================================
+
+fn f() {
+    let prec = -a + b * c % d - e / f +% g -% h *% i
+    let cmp = a == b && c != d || e < f && g <= h || i > j && k >= l
+    let un = !!ok && -(-x) < 0
+    let q = n as u64 as i64
+    let r = -x as u8 * 2
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (binary_expression
+          (binary_expression
+            (binary_expression
+              (binary_expression
+                (unary_expression
+                  (identifier))
+                (binary_expression
+                  (binary_expression
+                    (identifier)
+                    (identifier))
+                  (identifier)))
+              (binary_expression
+                (identifier)
+                (identifier)))
+            (identifier))
+          (binary_expression
+            (identifier)
+            (identifier))))
+      (let_declaration
+        (identifier)
+        (binary_expression
+          (binary_expression
+            (binary_expression
+              (binary_expression
+                (identifier)
+                (identifier))
+              (binary_expression
+                (identifier)
+                (identifier)))
+            (binary_expression
+              (binary_expression
+                (identifier)
+                (identifier))
+              (binary_expression
+                (identifier)
+                (identifier))))
+          (binary_expression
+            (binary_expression
+              (identifier)
+              (identifier))
+            (binary_expression
+              (identifier)
+              (identifier)))))
+      (let_declaration
+        (identifier)
+        (binary_expression
+          (unary_expression
+            (unary_expression
+              (identifier)))
+          (binary_expression
+            (unary_expression
+              (parenthesized_expression
+                (unary_expression
+                  (identifier))))
+            (integer_literal))))
+      (let_declaration
+        (identifier)
+        (cast_expression
+          (cast_expression
+            (identifier)
+            (type_identifier))
+          (type_identifier)))
+      (let_declaration
+        (identifier)
+        (binary_expression
+          (cast_expression
+            (unary_expression
+              (identifier))
+            (type_identifier))
+          (integer_literal))))))
+
+============================================================
+Calls, methods, fields, index, try
+============================================================
+
+fn f() {
+    let calls = f(inout acc, xs, ast.add(inout t, m))
+    let chain = xs.get(0).unwrap().len()
+    let fields = p.first.second.0
+    let idx = grid[i][j + 1]
+    let tried = parse(s)?.value?
+    let l = List.new()
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (call_expression
+          (identifier)
+          (arguments
+            (inout_argument
+              (identifier))
+            (identifier)
+            (method_call_expression
+              (identifier)
+              (field_identifier)
+              (arguments
+                (inout_argument
+                  (identifier))
+                (identifier))))))
+      (let_declaration
+        (identifier)
+        (method_call_expression
+          (method_call_expression
+            (method_call_expression
+              (identifier)
+              (field_identifier)
+              (arguments
+                (integer_literal)))
+            (field_identifier)
+            (arguments))
+          (field_identifier)
+          (arguments)))
+      (let_declaration
+        (identifier)
+        (field_expression
+          (field_expression
+            (field_expression
+              (identifier)
+              (field_identifier))
+            (field_identifier))
+          (integer_literal)))
+      (let_declaration
+        (identifier)
+        (index_expression
+          (index_expression
+            (identifier)
+            (identifier))
+          (binary_expression
+            (identifier)
+            (integer_literal))))
+      (let_declaration
+        (identifier)
+        (try_expression
+          (field_expression
+            (try_expression
+              (call_expression
+                (identifier)
+                (arguments
+                  (identifier))))
+            (field_identifier))))
+      (let_declaration
+        (identifier)
+        (method_call_expression
+          (identifier)
+          (field_identifier)
+          (arguments))))))
+
+============================================================
+Arrays, tuples, blocks, unsafe
+============================================================
+
+fn f() {
+    let arrs = ([], [1], [1, 2,], [0; 8], [[1, 2], [3]])
+    let one = (1,)
+    let blk = { 1 }
+    let raw = unsafe { ec_now() }
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (tuple_expression
+          (array_expression)
+          (array_expression
+            (integer_literal))
+          (array_expression
+            (integer_literal)
+            (integer_literal))
+          (repeat_expression
+            (integer_literal)
+            (integer_literal))
+          (array_expression
+            (array_expression
+              (integer_literal)
+              (integer_literal))
+            (array_expression
+              (integer_literal)))))
+      (let_declaration
+        (identifier)
+        (tuple_expression
+          (integer_literal)))
+      (let_declaration
+        (identifier)
+        (block
+          (expression_statement
+            (integer_literal))))
+      (let_declaration
+        (identifier)
+        (unsafe_block
+          (block
+            (expression_statement
+              (call_expression
+                (identifier)
+                (arguments)))))))))
+
+============================================================
+Lambdas
+============================================================
+
+fn f() {
+    let lam0 = || 1
+    let lam1 = |a, b: i32| -> i32 a + b
+    let lam2 = |x|
+        x * 2
+    xs.map(|x| x + 1)
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (lambda_expression
+          (lambda_parameters)
+          (integer_literal)))
+      (let_declaration
+        (identifier)
+        (lambda_expression
+          (lambda_parameters
+            (lambda_parameter
+              (identifier))
+            (lambda_parameter
+              (identifier)
+              (type_identifier)))
+          (type_identifier)
+          (binary_expression
+            (identifier)
+            (identifier))))
+      (let_declaration
+        (identifier)
+        (lambda_expression
+          (lambda_parameters
+            (lambda_parameter
+              (identifier)))
+          (binary_expression
+            (identifier)
+            (integer_literal))))
+      (expression_statement
+        (method_call_expression
+          (identifier)
+          (field_identifier)
+          (arguments
+            (lambda_expression
+              (lambda_parameters
+                (lambda_parameter
+                  (identifier)))
+              (binary_expression
+                (identifier)
+                (integer_literal)))))))))
+
+============================================================
+If expressions
+============================================================
+
+fn f() {
+    let cond = if a { 1 } else if b { 2 } else { 3 }
+    if a {
+        x()
+    }
+    else {
+        y()
+    }
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (if_expression
+          (identifier)
+          (block
+            (expression_statement
+              (integer_literal)))
+          (else_clause
+            (if_expression
+              (identifier)
+              (block
+                (expression_statement
+                  (integer_literal)))
+              (else_clause
+                (block
+                  (expression_statement
+                    (integer_literal))))))))
+      (expression_statement
+        (if_expression
+          (identifier)
+          (block
+            (expression_statement
+              (call_expression
+                (identifier)
+                (arguments))))
+          (else_clause
+            (block
+              (expression_statement
+                (call_expression
+                  (identifier)
+                  (arguments))))))))))
+
+============================================================
+If let
+============================================================
+
+fn f() {
+    if let Some(v) = o { b = v }
+    if let Some(v) = o {
+        b = v
+    } else if let None = o {
+        b = 0
+    } else {
+        b = 1
+    }
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (expression_statement
+        (if_expression
+          (let_condition
+            (variant_pattern
+              (identifier)
+              (identifier))
+            (identifier))
+          (block
+            (assignment_statement
+              (identifier)
+              (identifier)))))
+      (expression_statement
+        (if_expression
+          (let_condition
+            (variant_pattern
+              (identifier)
+              (identifier))
+            (identifier))
+          (block
+            (assignment_statement
+              (identifier)
+              (identifier)))
+          (else_clause
+            (if_expression
+              (let_condition
+                (identifier)
+                (identifier))
+              (block
+                (assignment_statement
+                  (identifier)
+                  (integer_literal)))
+              (else_clause
+                (block
+                  (assignment_statement
+                    (identifier)
+                    (integer_literal)))))))))))
+
+============================================================
+Match
+============================================================
+
+fn f() {
+    let m = match k {
+        ast.TName => 1
+        _ => 2
+    }
+    match o {
+        Some(1) | Some(-2) => { b = 3 }
+        Some(_) => return b
+        None => {}
+    }
+    match x { 0 => break, 1 => continue, 2 => assert x == 2, "two", _ => return }
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (match_expression
+          (identifier)
+          (match_block
+            (match_arm
+              (scoped_identifier
+                (identifier)
+                (identifier))
+              (integer_literal))
+            (match_arm
+              (wildcard_pattern)
+              (integer_literal)))))
+      (expression_statement
+        (match_expression
+          (identifier)
+          (match_block
+            (match_arm
+              (variant_pattern
+                (identifier)
+                (integer_literal))
+              (variant_pattern
+                (identifier)
+                (negative_literal
+                  (integer_literal)))
+              (block
+                (assignment_statement
+                  (identifier)
+                  (integer_literal))))
+            (match_arm
+              (variant_pattern
+                (identifier)
+                (wildcard_pattern))
+              (return_statement
+                (identifier)))
+            (match_arm
+              (identifier)
+              (block)))))
+      (expression_statement
+        (match_expression
+          (identifier)
+          (match_block
+            (match_arm
+              (integer_literal)
+              (break_statement))
+            (match_arm
+              (integer_literal)
+              (continue_statement))
+            (match_arm
+              (integer_literal)
+              (assert_statement
+                (binary_expression
+                  (identifier)
+                  (integer_literal))
+                (string_literal
+                  (string_content))))
+            (match_arm
+              (wildcard_pattern)
+              (return_statement))))))))
+
+============================================================
+Multi-line operands and arguments
+============================================================
+
+fn f() {
+    let x = a +
+        b
+    let ok = a &&
+        b ||
+        c
+    call(
+        1,
+        2,
+    )
+    // a newline ends the statement: this is `let a = 1` and then `-2`
+    let a = 1
+        - 2
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (binary_expression
+          (identifier)
+          (identifier)))
+      (let_declaration
+        (identifier)
+        (binary_expression
+          (binary_expression
+            (identifier)
+            (identifier))
+          (identifier)))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (arguments
+            (integer_literal)
+            (integer_literal))))
+      (line_comment)
+      (let_declaration
+        (identifier)
+        (integer_literal))
+      (expression_statement
+        (unary_expression
+          (integer_literal))))))

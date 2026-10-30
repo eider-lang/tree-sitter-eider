@@ -1,0 +1,62 @@
+============================================================
+Comments
+============================================================
+
+// line comment
+/// doc comment
+/* block
+   comment */
+fn f() { // trailing
+    let a = 1 /* inline */
+    // between
+    let b = 2
+}
+
+------------------------------------------------------------
+
+(source_file
+  (line_comment)
+  (line_comment)
+  (block_comment)
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (line_comment)
+      (let_declaration
+        (identifier)
+        (integer_literal))
+      (block_comment)
+      (line_comment)
+      (let_declaration
+        (identifier)
+        (integer_literal)))))
+
+============================================================
+Comment between if and else
+============================================================
+
+fn f() {
+    if a { 1 }
+    // why
+    else { 2 }
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (expression_statement
+        (if_expression
+          (identifier)
+          (block
+            (expression_statement
+              (integer_literal)))
+          (line_comment)
+          (else_clause
+            (block
+              (expression_statement
+                (integer_literal)))))))))

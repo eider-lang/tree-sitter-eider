@@ -1,0 +1,703 @@
+/**
+ * @file Tree-sitter grammar for the Eider programming language
+ * @license MIT
+ *
+ * Source of truth: eider-lang/compiler/parse.ei (recursive descent), lex.ei (tokens) and
+ * ast.ei (node kinds). Rule names below map to the AST kinds noted in comments.
+ *
+ * Newlines: Eider's lexer emits a Newline token (consecutive ones collapsed) and the parser
+ * either treats it as a statement/item terminator or skips it (`skip_nl`). Here newlines are
+ * whitespace (extras) unless the parse state can accept a terminator; the external scanner
+ * (src/scanner.c) then emits `_newline` (blocks, match arms) or `_item_newline` (top level,
+ * trait and impl bodies). It also mirrors parse.ei's `peek_nonnl` look-aheads: a newline
+ * followed by `else`, `->` or `uses` (and, between items, `{` or a variant's `|`) is not a
+ * terminator.
+ */
+
+/// <reference types="tree-sitter-cli/dsl" />
+// @ts-check
+
+const PREC = {
+  lambda: -1,
+  range: 0,
+  or: 1,
+  and: 2,
+  compare: 3,
+  add: 4,
+  mul: 5,
+  cast: 6,
+  unary: 7,
+  postfix: 8,
+};
+
+/** `rule (, rule)* ,?` */
+function commaSep1(rule) {
+  return seq(rule, repeat(seq(',', rule)), optional(','));
+}
+
+/** `(rule (, rule)* ,?)?` */
+function commaSep(rule) {
+  return optional(commaSep1(rule));
+}
+
+/** An identifier in type position. */
+function typeId($) {
+  return alias($.identifier, $.type_identifier);
+}
+
+/** An identifier naming a record field or method. */
+function fieldId($) {
+  return alias($.identifier, $.field_identifier);
+}
+
+// intern.ei's keywords (ids 0..30): never identifiers. `self` and `_` are ordinary names.
+// (`null` is a keyword too but appears in no rule, and reserved words must be tokens of
+// the grammar, so here it lexes as an identifier; the compiler rejects it with E0402.)
+const KEYWORDS = [
+  'fn', 'type', 'let', 'var', 'if', 'else', 'while', 'for', 'in', 'return', 'match',
+  'true', 'false', 'uses', 'test', 'assert', 'inout', 'as', 'const', 'module', 'break',
+  'continue', 'import', 'trait', 'impl', 'pub', 'comptime', 'extern', 'export',
+  'unsafe',
+];
+
+module.exports = grammar({
+  name: 'eider',
+
+  externals: $ => [
+    $._newline,
+    $._item_newline,
+    $._error_sentinel,
+  ],
+
+  extras: $ => [
+    /\s/,
+    $.line_comment,
+    $.block_comment,
+  ],
+
+  word: $ => $.identifier,
+
+  reserved: {
+    global: _ => KEYWORDS,
+  },
+
+  supertypes: $ => [
+    $._expression,
+    $._type,
+    $._pattern,
+    $._statement,
+    $._item,
+  ],
+
+  conflicts: $ => [],
+
+  rules: {
+    // ---- program
+    // Items need no separator between them (parse.ei's program() only skips them).
+    source_file: $ => repeat(choice($._item, $._item_sep)),
+
+    _item_sep: $ => choice($._item_newline, ';'),
+
+    _item: $ => choice(
+      $.module_declaration,
+      $.import_declaration,
+      $.type_declaration,
+      $.function_declaration,
+      $.function_signature,
+      $.const_declaration,
+      $.test_declaration,
+      $.trait_declaration,
+      $.impl_declaration,
+    ),
+
+    // `module a.b.c` (ignored by the compiler)
+    module_declaration: $ => seq(
+      'module',
+      field('name', $.identifier),
+      repeat(seq('.', field('name', $.identifier))),
+    ),
+
+    // IImport
+    import_declaration: $ => seq(
+      'import',
+      field('path', $.string_literal),
+      optional(seq('as', field('alias', $.identifier))),
+    ),
+
+    visibility_modifier: _ => 'pub',
+
+    // IType: a record (`{ fields }`) or a sum type (`| Variant(...)`)
+    type_declaration: $ => seq(
+      optional($.visibility_modifier),
+      'type',
+      field('name', typeId($)),
+      optional(field('type_parameters', $.type_parameters)),
+      '=',
+      field('body', choice($.record_body, $.variant_list)),
+    ),
+
+    // fields are separated by `,` or a newline
+    record_body: $ => seq(
+      '{',
+      repeat($._newline),
+      repeat(seq($.field_declaration, repeat1(choice(',', $._newline)))),
+      optional($.field_declaration),
+      '}',
+    ),
+
+    // Field
+    field_declaration: $ => seq(
+      field('name', fieldId($)),
+      ':',
+      field('type', $._type),
+    ),
+
+    variant_list: $ => repeat1(seq('|', $.variant)),
+
+    // Variant
+    variant: $ => seq(
+      field('name', $.identifier),
+      optional(field('fields', $.variant_fields)),
+    ),
+
+    variant_fields: $ => seq('(', commaSep($.variant_field), ')'),
+
+    // VField: `name: T` or a positional `T`
+    variant_field: $ => choice(
+      seq(field('name', fieldId($)), ':', field('type', $._type)),
+      field('type', $._type),
+    ),
+
+    // GParam list
+    type_parameters: $ => seq('[', commaSep1($.type_parameter), ']'),
+
+    type_parameter: $ => seq(
+      field('name', typeId($)),
+      optional(seq(':', field('bounds', $.trait_bounds))),
+    ),
+
+    trait_bounds: $ => seq(
+      $._bound,
+      repeat(seq('+', $._bound)),
+    ),
+
+    _bound: $ => choice(typeId($), $.scoped_type_identifier),
+
+    // IFn with a body
+    function_declaration: $ => seq(
+      optional($.visibility_modifier),
+      optional($.function_modifier),
+      $._function_header,
+      field('body', $.block),
+    ),
+
+    // IFn without a body: `extern "c"` declarations and trait method signatures
+    function_signature: $ => seq(
+      optional($.visibility_modifier),
+      optional($.function_modifier),
+      $._function_header,
+    ),
+
+    function_modifier: $ => choice('export', 'unsafe', $.extern_modifier),
+
+    extern_modifier: $ => seq('extern', field('abi', $.string_literal)),
+
+    _function_header: $ => seq(
+      'fn',
+      field('name', $.identifier),
+      optional(field('type_parameters', $.type_parameters)),
+      field('parameters', $.parameters),
+      optional(seq('->', field('return_type', $._type))),
+      optional(field('capabilities', $.uses_clause)),
+    ),
+
+    parameters: $ => seq('(', commaSep($.parameter), ')'),
+
+    // Param; `self` may omit its type
+    parameter: $ => choice(
+      seq(
+        optional($.inout_modifier),
+        field('name', choice($.identifier, $.self)),
+        ':',
+        field('type', $._type),
+      ),
+      seq(optional($.inout_modifier), field('name', $.self)),
+    ),
+
+    inout_modifier: _ => 'inout',
+
+    self: _ => 'self',
+
+    // Cap list
+    uses_clause: $ => seq(
+      'uses',
+      $.capability,
+      repeat(seq(',', $.capability)),
+    ),
+
+    capability: $ => $.identifier,
+
+    // ITrait
+    trait_declaration: $ => seq(
+      optional($.visibility_modifier),
+      'trait',
+      field('name', typeId($)),
+      field('body', $.declaration_list),
+    ),
+
+    // IImpl
+    impl_declaration: $ => seq(
+      'impl',
+      optional(field('type_parameters', $.type_parameters)),
+      choice(
+        field('type', $._type),
+        seq(
+          field('trait', choice(typeId($), $.scoped_type_identifier)),
+          'for',
+          field('type', $._type),
+        ),
+      ),
+      field('body', $.declaration_list),
+    ),
+
+    declaration_list: $ => seq(
+      '{',
+      repeat(choice($._method, $._item_sep)),
+      '}',
+    ),
+
+    _method: $ => choice(
+      alias($._method_declaration, $.function_declaration),
+      alias($._method_signature, $.function_signature),
+    ),
+
+    _method_declaration: $ => seq($._function_header, field('body', $.block)),
+    _method_signature: $ => $._function_header,
+
+    // IConst
+    const_declaration: $ => seq(
+      optional($.visibility_modifier),
+      'const',
+      field('name', $.identifier),
+      ':',
+      field('type', $._type),
+      '=',
+      optional($.comptime_modifier),
+      field('value', $._expression),
+    ),
+
+    comptime_modifier: _ => 'comptime',
+
+    // ITest
+    test_declaration: $ => seq(
+      'test',
+      field('name', $.string_literal),
+      field('body', $.block),
+    ),
+
+    // ---- types
+    _type: $ => choice(
+      typeId($),
+      $.scoped_type_identifier,
+      $.generic_type,
+      $.array_type,
+      $.tuple_type,
+      $.unit_type,
+      $.function_type,
+      $.parenthesized_type,
+    ),
+
+    // TName with a qualifier (`alias.Name`)
+    // (approximation: the compiler only qualifies when `path` is an import alias; this
+    // grammar can't know aliases, so `x as T.f` reads `T.f` as a qualified type)
+    scoped_type_identifier: $ => prec(1, seq(
+      field('path', $.identifier),
+      '.',
+      field('name', typeId($)),
+    )),
+
+    // TGeneric
+    // `T[` always starts type arguments (ty() takes the bracket greedily)
+    generic_type: $ => prec(1, seq(
+      field('type', choice(typeId($), $.scoped_type_identifier)),
+      field('type_arguments', $.type_arguments),
+    )),
+
+    type_arguments: $ => seq('[', commaSep1($._type), ']'),
+
+    // TArray
+    array_type: $ => seq(
+      '[',
+      field('element', $._type),
+      ';',
+      field('length', $.integer_literal),
+      ']',
+    ),
+
+    // TTuple: `(A, B)` or `(A,)`
+    tuple_type: $ => seq(
+      '(',
+      $._type,
+      ',',
+      optional(seq($._type, repeat(seq(',', $._type)), optional(','))),
+      ')',
+    ),
+
+    // `(A)` is just A
+    parenthesized_type: $ => seq('(', $._type, ')'),
+
+    // TUnit
+    unit_type: _ => seq('(', ')'),
+
+    // TFn
+    function_type: $ => prec.right(seq(
+      'fn',
+      field('parameters', $.function_type_parameters),
+      optional(seq('->', field('return_type', $._type))),
+    )),
+
+    function_type_parameters: $ => seq('(', commaSep($._type), ')'),
+
+    // ---- statements
+    // Block
+    block: $ => seq(
+      '{',
+      repeat($._stmt_sep),
+      // a statement must be followed by a newline, `;` or the closing brace
+      repeat(seq($._statement, repeat1($._stmt_sep))),
+      optional($._statement),
+      '}',
+    ),
+
+    _stmt_sep: $ => choice($._newline, ';'),
+
+    _statement: $ => choice(
+      $.let_declaration,
+      $.assignment_statement,
+      $.expression_statement,
+      $.while_statement,
+      $.for_statement,
+      $.return_statement,
+      $.break_statement,
+      $.continue_statement,
+      $.assert_statement,
+    ),
+
+    // SLet / SLetPat
+    let_declaration: $ => seq(
+      choice('let', alias('var', $.mutable_specifier)),
+      choice(
+        seq(
+          field('name', $.identifier),
+          optional(seq(':', field('type', $._type))),
+        ),
+        field('pattern', choice($.tuple_pattern, $.parenthesized_pattern)),
+      ),
+      '=',
+      field('value', $._expression),
+    ),
+
+    // SAssign
+    assignment_statement: $ => seq(
+      field('left', $._expression),
+      field('operator', choice('=', '+=', '-=', '*=', '/=', '%=')),
+      field('right', $._expression),
+    ),
+
+    // SExpr
+    expression_statement: $ => $._expression,
+
+    // SWhile
+    while_statement: $ => seq(
+      'while',
+      field('condition', $._expression),
+      field('body', $.block),
+    ),
+
+    // SFor (`lo..hi`) / SForEach
+    for_statement: $ => seq(
+      'for',
+      field('variable', $.identifier),
+      'in',
+      field('iterable', choice($._expression, $.range)),
+      field('body', $.block),
+    ),
+
+    range: $ => prec(PREC.range, seq(
+      field('start', $._expression),
+      '..',
+      field('end', $._expression),
+    )),
+
+    // SReturn
+    return_statement: $ => prec.right(seq('return', optional($._expression))),
+
+    // SBreak / SContinue
+    break_statement: _ => 'break',
+    continue_statement: _ => 'continue',
+
+    // SAssert
+    assert_statement: $ => prec.right(seq(
+      'assert',
+      field('condition', $._expression),
+      optional(seq(',', field('message', $.string_literal))),
+    )),
+
+    // ---- expressions
+    _expression: $ => choice(
+      $.integer_literal,
+      $.string_literal,
+      $.boolean_literal,
+      $.identifier,
+      $.self,
+      $.unary_expression,
+      $.binary_expression,
+      $.call_expression,
+      $.method_call_expression,
+      $.field_expression,
+      $.index_expression,
+      $.cast_expression,
+      $.array_expression,
+      $.repeat_expression,
+      $.tuple_expression,
+      $.parenthesized_expression,
+      $.try_expression,
+      $.unsafe_block,
+      $.block,
+      $.lambda_expression,
+      $.if_expression,
+      $.match_expression,
+    ),
+
+    // EUnary
+    unary_expression: $ => prec(PREC.unary, seq(
+      field('operator', choice('-', '!')),
+      field('operand', $._expression),
+    )),
+
+    // EBinary
+    binary_expression: $ => {
+      const table = [
+        [PREC.or, '||'],
+        [PREC.and, '&&'],
+        [PREC.compare, choice('==', '!=', '<', '<=', '>', '>=')],
+        [PREC.add, choice('+', '-', '+%', '-%')],
+        [PREC.mul, choice('*', '/', '%', '*%')],
+      ];
+      return choice(...table.map(([p, op]) => prec.left(p, seq(
+        field('left', $._expression),
+        // @ts-ignore
+        field('operator', op),
+        field('right', $._expression),
+      ))));
+    },
+
+    // ECast
+    cast_expression: $ => prec.left(PREC.cast, seq(
+      field('value', $._expression),
+      'as',
+      field('type', $._type),
+    )),
+
+    // ECall: only named functions can be called (`f(x)`; `alias.f(x)` parses as a method call)
+    call_expression: $ => prec(PREC.postfix, seq(
+      field('function', choice($.identifier, $.self)),
+      field('arguments', $.arguments),
+    )),
+
+    // EMethod
+    method_call_expression: $ => prec(PREC.postfix, seq(
+      field('receiver', $._expression),
+      '.',
+      field('method', choice(fieldId($), $.integer_literal)),
+      field('arguments', $.arguments),
+    )),
+
+    // EField (`.name` or a tuple position `.0`)
+    field_expression: $ => prec(PREC.postfix, seq(
+      field('value', $._expression),
+      '.',
+      field('field', choice(fieldId($), $.integer_literal)),
+    )),
+
+    // EIndex
+    index_expression: $ => prec(PREC.postfix, seq(
+      field('value', $._expression),
+      '[',
+      field('index', $._expression),
+      ']',
+    )),
+
+    // ETry
+    try_expression: $ => prec(PREC.postfix, seq($._expression, '?')),
+
+    arguments: $ => seq('(', commaSep(choice($._expression, $.inout_argument)), ')'),
+
+    // EArg with the inout flag
+    inout_argument: $ => seq('inout', $._expression),
+
+    // EArray
+    array_expression: $ => seq('[', commaSep($._expression), ']'),
+
+    // ERepeat
+    repeat_expression: $ => seq(
+      '[',
+      field('value', $._expression),
+      ';',
+      field('length', $.integer_literal),
+      ']',
+    ),
+
+    // ETuple: `(a, b)` or `(a,)`
+    tuple_expression: $ => seq(
+      '(',
+      $._expression,
+      ',',
+      optional(seq($._expression, repeat(seq(',', $._expression)), optional(','))),
+      ')',
+    ),
+
+    parenthesized_expression: $ => seq('(', $._expression, ')'),
+
+    // EUnsafe
+    unsafe_block: $ => seq('unsafe', $.block),
+
+    // ELambda
+    lambda_expression: $ => prec.right(PREC.lambda, seq(
+      field('parameters', choice(
+        alias('||', $.lambda_parameters),
+        $.lambda_parameters,
+      )),
+      optional(seq('->', field('return_type', $._type))),
+      field('body', $._expression),
+    )),
+
+    lambda_parameters: $ => seq('|', commaSep($.lambda_parameter), '|'),
+
+    // LParam
+    lambda_parameter: $ => seq(
+      field('name', choice($.identifier, $.self)),
+      optional(seq(':', field('type', $._type))),
+    ),
+
+    // EIf; `if let` (desugared to a two-arm EMatch by the compiler) has a let_condition
+    if_expression: $ => seq(
+      'if',
+      field('condition', choice($._expression, $.let_condition)),
+      field('consequence', $.block),
+      optional(field('alternative', $.else_clause)),
+    ),
+
+    let_condition: $ => seq(
+      'let',
+      field('pattern', $._pattern),
+      '=',
+      field('value', $._expression),
+    ),
+
+    else_clause: $ => seq('else', choice($.block, $.if_expression)),
+
+    // EMatch
+    match_expression: $ => seq(
+      'match',
+      field('value', $._expression),
+      field('body', $.match_block),
+    ),
+
+    match_block: $ => seq(
+      '{',
+      repeat($._arm_sep),
+      // an arm must be followed by a newline, `,` or the closing brace
+      repeat(seq($.match_arm, repeat1($._arm_sep))),
+      optional($.match_arm),
+      '}',
+    ),
+
+    _arm_sep: $ => choice($._newline, ','),
+
+    // Arm
+    match_arm: $ => seq(
+      field('pattern', $._pattern),
+      repeat(seq('|', field('pattern', $._pattern))),
+      '=>',
+      field('value', choice(
+        $._expression,
+        $.return_statement,
+        $.break_statement,
+        $.continue_statement,
+        $.assert_statement,
+      )),
+    ),
+
+    // ---- patterns
+    _pattern: $ => choice(
+      $.wildcard_pattern,
+      $.identifier,
+      $.scoped_identifier,
+      $.integer_literal,
+      $.negative_literal,
+      $.boolean_literal,
+      $.string_literal,
+      $.variant_pattern,
+      $.tuple_pattern,
+      $.parenthesized_pattern,
+    ),
+
+    // PWild
+    wildcard_pattern: _ => '_',
+
+    // PName with a qualifier; the compiler keeps the last segment of `a.b.C`
+    scoped_identifier: $ => seq(
+      field('path', $.identifier),
+      repeat1(seq('.', field('name', $.identifier))),
+    ),
+
+    // PInt with the negated flag
+    negative_literal: $ => seq('-', $.integer_literal),
+
+    // PVariant
+    variant_pattern: $ => seq(
+      field('name', choice($.identifier, $.scoped_identifier)),
+      '(',
+      commaSep($._pattern),
+      ')',
+    ),
+
+    // PTuple; `()` and `(p)` are accepted (the compiler treats `(p)` as p)
+    tuple_pattern: $ => choice(
+      seq('(', ')'),
+      seq('(', $._pattern, ',', commaSep($._pattern), ')'),
+    ),
+
+    parenthesized_pattern: $ => seq('(', $._pattern, ')'),
+
+    // ---- terminals
+    identifier: _ => /[A-Za-z_][A-Za-z0-9_]*/,
+
+
+    // EInt: decimal or hex, `_` allowed after the first digit
+    integer_literal: _ => token(choice(
+      /0[xX][0-9a-fA-F_]+/,
+      /[0-9][0-9_]*/,
+    )),
+
+    // EStr
+    string_literal: $ => seq(
+      '"',
+      repeat(choice(
+        alias(token.immediate(prec(1, /[^"\\\n]+/)), $.string_content),
+        $.escape_sequence,
+      )),
+      token.immediate('"'),
+    ),
+
+    escape_sequence: _ => token.immediate(/\\[nt"\\]/),
+
+    // EBool
+    boolean_literal: _ => choice('true', 'false'),
+
+    line_comment: _ => token(seq('//', /[^\n]*/)),
+
+    block_comment: _ => token(seq('/*', /[^*]*\*+([^/*][^*]*\*+)*/, '/')),
+  },
+});

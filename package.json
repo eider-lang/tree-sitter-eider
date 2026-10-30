@@ -1,0 +1,28 @@
+{
+  "name": "tree-sitter-eider",
+  "version": "0.1.0",
+  "description": "Eider grammar for tree-sitter",
+  "license": "MIT",
+  "author": "klxdev",
+  "private": true,
+  "keywords": [
+    "tree-sitter",
+    "parser",
+    "eider"
+  ],
+  "files": [
+    "grammar.js",
+    "tree-sitter.json",
+    "src/**",
+    "queries/*"
+  ],
+  "scripts": {
+    "generate": "tree-sitter generate",
+    "build": "tree-sitter build -o eider.so",
+    "test": "tree-sitter test",
+    "check-repo": "scripts/check-repo.sh"
+  },
+  "devDependencies": {
+    "tree-sitter-cli": "0.27.1"
+  }
+}

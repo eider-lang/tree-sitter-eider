@@ -1,0 +1,499 @@
+============================================================
+Module and imports
+============================================================
+
+module demo.items
+import "../ast.ei"
+import "std/bytes.ei" as b
+
+------------------------------------------------------------
+
+(source_file
+  (module_declaration
+    (identifier)
+    (identifier))
+  (import_declaration
+    (string_literal
+      (string_content)))
+  (import_declaration
+    (string_literal
+      (string_content))
+    (identifier)))
+
+============================================================
+Record type
+============================================================
+
+pub type Pair[A, B] = { first: A, second: B }
+type Point = {
+    x: i64
+    y: i64,
+}
+
+------------------------------------------------------------
+
+(source_file
+  (type_declaration
+    (visibility_modifier)
+    (type_identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier))
+      (type_parameter
+        (type_identifier)))
+    (record_body
+      (field_declaration
+        (field_identifier)
+        (type_identifier))
+      (field_declaration
+        (field_identifier)
+        (type_identifier))))
+  (type_declaration
+    (type_identifier)
+    (record_body
+      (field_declaration
+        (field_identifier)
+        (type_identifier))
+      (field_declaration
+        (field_identifier)
+        (type_identifier)))))
+
+============================================================
+Sum type with variants
+============================================================
+
+type Shape =
+    | Circle(i64)
+    | Rect(w: i64, h: i64)
+    | Empty
+type Wrap = | One(List[ast.Node], names.Interner)
+
+------------------------------------------------------------
+
+(source_file
+  (type_declaration
+    (type_identifier)
+    (variant_list
+      (variant
+        (identifier)
+        (variant_fields
+          (variant_field
+            (type_identifier))))
+      (variant
+        (identifier)
+        (variant_fields
+          (variant_field
+            (field_identifier)
+            (type_identifier))
+          (variant_field
+            (field_identifier)
+            (type_identifier))))
+      (variant
+        (identifier))))
+  (type_declaration
+    (type_identifier)
+    (variant_list
+      (variant
+        (identifier)
+        (variant_fields
+          (variant_field
+            (generic_type
+              (type_identifier)
+              (type_arguments
+                (scoped_type_identifier
+                  (identifier)
+                  (type_identifier)))))
+          (variant_field
+            (scoped_type_identifier
+              (identifier)
+              (type_identifier))))))))
+
+============================================================
+Functions
+============================================================
+
+fn main() {}
+pub fn add(a: i32, b: i32) -> i32 { a + b }
+fn io(inout out: List[u8], xs: List[i32]) -> Result[i32, str] uses io, ffi { Ok(0) }
+fn id[T](x: T) -> T { x }
+fn show[T: Show + fmt.Debug](x: T) {}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block))
+  (function_declaration
+    (visibility_modifier)
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_identifier))
+      (parameter
+        (identifier)
+        (type_identifier)))
+    (type_identifier)
+    (block
+      (expression_statement
+        (binary_expression
+          (identifier)
+          (identifier)))))
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (inout_modifier)
+        (identifier)
+        (generic_type
+          (type_identifier)
+          (type_arguments
+            (type_identifier))))
+      (parameter
+        (identifier)
+        (generic_type
+          (type_identifier)
+          (type_arguments
+            (type_identifier)))))
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (type_identifier)
+        (type_identifier)))
+    (uses_clause
+      (capability
+        (identifier))
+      (capability
+        (identifier)))
+    (block
+      (expression_statement
+        (call_expression
+          (identifier)
+          (arguments
+            (integer_literal))))))
+  (function_declaration
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier)))
+    (parameters
+      (parameter
+        (identifier)
+        (type_identifier)))
+    (type_identifier)
+    (block
+      (expression_statement
+        (identifier))))
+  (function_declaration
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier)
+        (trait_bounds
+          (type_identifier)
+          (scoped_type_identifier
+            (identifier)
+            (type_identifier)))))
+    (parameters
+      (parameter
+        (identifier)
+        (type_identifier)))
+    (block)))
+
+============================================================
+Function header across lines
+============================================================
+
+pub fn types(
+    a: [u8; 4],
+    f: fn(i32, str) -> bool,
+)
+    -> Option[List[i32]]
+    uses io
+{
+    None
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (visibility_modifier)
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (array_type
+          (type_identifier)
+          (integer_literal)))
+      (parameter
+        (identifier)
+        (function_type
+          (function_type_parameters
+            (type_identifier)
+            (type_identifier))
+          (type_identifier))))
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (generic_type
+          (type_identifier)
+          (type_arguments
+            (type_identifier)))))
+    (uses_clause
+      (capability
+        (identifier)))
+    (block
+      (expression_statement
+        (identifier)))))
+
+============================================================
+Extern, export and unsafe functions
+============================================================
+
+extern "c" fn ec_now() -> i64
+pub extern "c" fn ec_put(b: u8) -> i32
+export fn add(a: i32, b: i32) -> i32 { a + b }
+unsafe fn raw() {}
+pub unsafe fn raw2() {}
+
+------------------------------------------------------------
+
+(source_file
+  (function_signature
+    (function_modifier
+      (extern_modifier
+        (string_literal
+          (string_content))))
+    (identifier)
+    (parameters)
+    (type_identifier))
+  (function_signature
+    (visibility_modifier)
+    (function_modifier
+      (extern_modifier
+        (string_literal
+          (string_content))))
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_identifier)))
+    (type_identifier))
+  (function_declaration
+    (function_modifier)
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_identifier))
+      (parameter
+        (identifier)
+        (type_identifier)))
+    (type_identifier)
+    (block
+      (expression_statement
+        (binary_expression
+          (identifier)
+          (identifier)))))
+  (function_declaration
+    (function_modifier)
+    (identifier)
+    (parameters)
+    (block))
+  (function_declaration
+    (visibility_modifier)
+    (function_modifier)
+    (identifier)
+    (parameters)
+    (block)))
+
+============================================================
+Trait
+============================================================
+
+pub trait Area {
+    fn area(self) -> i64
+    fn name(self) -> str { "shape" }
+    fn scaled(self, k: i64)
+        -> i64
+}
+
+------------------------------------------------------------
+
+(source_file
+  (trait_declaration
+    (visibility_modifier)
+    (type_identifier)
+    (declaration_list
+      (function_signature
+        (identifier)
+        (parameters
+          (parameter
+            (self)))
+        (type_identifier))
+      (function_declaration
+        (identifier)
+        (parameters
+          (parameter
+            (self)))
+        (type_identifier)
+        (block
+          (expression_statement
+            (string_literal
+              (string_content)))))
+      (function_signature
+        (identifier)
+        (parameters
+          (parameter
+            (self))
+          (parameter
+            (identifier)
+            (type_identifier)))
+        (type_identifier)))))
+
+============================================================
+Impl
+============================================================
+
+impl Area for Shape {
+    fn area(self) -> i64 { 0 }
+}
+impl[T: Area + names.Show] Pair[T, T] {
+    fn both(self: Pair[T, T], inout out: List[i64]) uses io, ffi {}
+}
+impl Show for lex.Kind {}
+
+------------------------------------------------------------
+
+(source_file
+  (impl_declaration
+    (type_identifier)
+    (type_identifier)
+    (declaration_list
+      (function_declaration
+        (identifier)
+        (parameters
+          (parameter
+            (self)))
+        (type_identifier)
+        (block
+          (expression_statement
+            (integer_literal))))))
+  (impl_declaration
+    (type_parameters
+      (type_parameter
+        (type_identifier)
+        (trait_bounds
+          (type_identifier)
+          (scoped_type_identifier
+            (identifier)
+            (type_identifier)))))
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (type_identifier)
+        (type_identifier)))
+    (declaration_list
+      (function_declaration
+        (identifier)
+        (parameters
+          (parameter
+            (self)
+            (generic_type
+              (type_identifier)
+              (type_arguments
+                (type_identifier)
+                (type_identifier))))
+          (parameter
+            (inout_modifier)
+            (identifier)
+            (generic_type
+              (type_identifier)
+              (type_arguments
+                (type_identifier)))))
+        (uses_clause
+          (capability
+            (identifier))
+          (capability
+            (identifier)))
+        (block))))
+  (impl_declaration
+    (type_identifier)
+    (scoped_type_identifier
+      (identifier)
+      (type_identifier))
+    (declaration_list)))
+
+============================================================
+Const and comptime
+============================================================
+
+const LIMIT: u32 = 10
+pub const SIZE: u64 = comptime LIMIT as u64 * 2
+
+------------------------------------------------------------
+
+(source_file
+  (const_declaration
+    (identifier)
+    (type_identifier)
+    (integer_literal))
+  (const_declaration
+    (visibility_modifier)
+    (identifier)
+    (type_identifier)
+    (comptime_modifier)
+    (binary_expression
+      (cast_expression
+        (identifier)
+        (type_identifier))
+      (integer_literal))))
+
+============================================================
+Test block
+============================================================
+
+test "adds" {
+    assert add(1, 2) == 3
+}
+
+------------------------------------------------------------
+
+(source_file
+  (test_declaration
+    (string_literal
+      (string_content))
+    (block
+      (assert_statement
+        (binary_expression
+          (call_expression
+            (identifier)
+            (arguments
+              (integer_literal)
+              (integer_literal)))
+          (integer_literal))))))
+
+============================================================
+Items on one line and semicolons
+============================================================
+
+fn a() {} fn b() {}; const C: i32 = 1;
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block))
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block))
+  (const_declaration
+    (identifier)
+    (type_identifier)
+    (integer_literal)))
