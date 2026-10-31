@@ -11,7 +11,9 @@ readable versions of the AST kinds (`IFn` → `function_declaration`, `EMethod` 
 ## What it covers
 
 - **Items**: `module a.b`, `import "path.ei" [as alias]` (path or package imports,
-  `"std/fs"`), `[pub] type` records
+  `"std/fs"`), dotted imports (`import std.fs [as f]`, `import json`, `import std` as a
+  package namespace, groups `import std.{bytes, fs as files, encoding.base64,}` across
+  lines), `[pub] type` records
   (`{ a: T, b: U }`, comma- or newline-separated) and sum types (`| A | B(x: T, U)`, one per
   line or inline), type aliases (`type Handler = fn(Request) -> Response`,
   `type Pairs[K, V] = List[(K, V)]`), generics with bounds (`[T: A + alias.B]`), functions with `pub`,
@@ -19,7 +21,7 @@ readable versions of the AST kinds (`IFn` → `function_declaration`, `EMethod` 
   (signatures may span lines), traits (signatures and default bodies), `impl[T] Trait for T`,
   `impl From[E] for T`,
   `const` / `comptime`, `test "name" { }`.
-- **Types**: names, `alias.Name`, `Name[A, B]`, `[T; n]`, `()`, `(A, B)`, `(A,)`, `(A)`,
+- **Types**: names, `alias.Name`, `std.bytes.Buf`, `Name[A, B]`, `[T; n]`, `()`, `(A, B)`, `(A,)`, `(A)`,
   `fn(A, inout B) -> R`.
 - **Statements**: `let`, `let mut` and the deprecated `var` (with a type or a tuple pattern;
   `let mut = 1` names a variable `mut`), `=` `+=` `-=` `*=` `/=` `%=` `&=` `|=` `^=` `<<=`
@@ -50,15 +52,16 @@ calls `skip_nl`. It also mirrors parse.ei's look-aheads past newlines: a line br
 `else`, `->` or `uses`, or between items by `{` or a variant's `|`, continues the construct,
 and so does a line that starts with `.` (a method chain; docs/compiler.md, "C8.25").
 
-The grammar follows eider-lang's docs/compiler.md through C8.25. A syntax change there
+The grammar follows eider-lang's docs/compiler.md through C8.26 (dotted imports). A syntax change there
 updates this grammar in the same wave: eider-lang's `scripts/verify.sh` runs
 `scripts/check-eider-lang.sh` on its checkout (the "tools" leg, `scripts/check-tools.sh`).
 
 ### Known approximations
 
-- `alias.f(x)` and `alias.Name` (through an import alias) parse as a method call and a field
-  access: unlike the compiler, the grammar can't know which names are import aliases. In a
-  type position `a.B` is always a qualified type.
+- `alias.f(x)`, `alias.Name` and `std.bytes.split(x)` (through an import alias or a package
+  namespace) parse as method calls and field accesses: unlike the compiler, the grammar
+  can't know which names are import aliases or namespaces. In a type position `a.B` and
+  `a.b.C` are always qualified types.
 - The grammar accepts a few things the compiler rejects after parsing or in checks it makes
   while parsing: bounds on a type declaration's parameters, an `extern` ABI other than `"c"`,
   an `extern` function with a body, array lengths of 0 or above `u32`, integer literals too

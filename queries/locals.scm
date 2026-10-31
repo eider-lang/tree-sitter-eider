@@ -18,6 +18,21 @@
 (import_declaration
   alias: (identifier) @local.definition.import)
 
+(import_member
+  alias: (identifier) @local.definition.import)
+
+; without `as`, a dotted import binds its last segment (`import std.fs` binds `fs`)
+(import_declaration
+  path: (module_path
+    (identifier) @local.definition.import .)
+  !alias
+  !group)
+
+(import_member
+  path: (module_path
+    (identifier) @local.definition.import .)
+  !alias)
+
 (function_declaration
   name: (identifier) @local.definition.function)
 

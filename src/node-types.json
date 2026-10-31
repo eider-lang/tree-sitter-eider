@@ -1268,12 +1268,67 @@
           }
         ]
       },
+      "group": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "import_group",
+            "named": true
+          }
+        ]
+      },
       "path": {
         "multiple": false,
         "required": true,
         "types": [
           {
+            "type": "module_path",
+            "named": true
+          },
+          {
             "type": "string_literal",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "import_group",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "import_member",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "import_member",
+    "named": true,
+    "fields": {
+      "alias": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "path": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "module_path",
             "named": true
           }
         ]
@@ -1692,6 +1747,21 @@
     }
   },
   {
+    "type": "module_path",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "mut_pattern",
     "named": true,
     "fields": {
@@ -1960,7 +2030,7 @@
         ]
       },
       "path": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {

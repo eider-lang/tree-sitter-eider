@@ -50,6 +50,13 @@
 (import_declaration
   alias: (identifier) @module)
 
+; dotted imports: `import std.encoding as enc`, `import std.{bytes, fs as files}`
+(module_path
+  (identifier) @module)
+
+(import_member
+  alias: (identifier) @module)
+
 (scoped_type_identifier
   path: (identifier) @module)
 
@@ -214,6 +221,9 @@
 ] @keyword.operator
 
 (import_declaration
+  "as" @keyword.import)
+
+(import_member
   "as" @keyword.import)
 
 [

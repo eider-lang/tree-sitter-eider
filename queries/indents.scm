@@ -13,6 +13,7 @@
   (function_type_parameters)
   (tuple_type)
   (tuple_pattern)
+  (import_group)
 ] @indent.begin
 
 ; a sum type's variants and multi-line expressions hang one level in

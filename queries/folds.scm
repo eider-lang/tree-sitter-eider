@@ -16,6 +16,7 @@
   (array_expression)
   (tuple_expression)
   (block_comment)
+  (import_group)
 ] @fold
 
 ; consecutive imports fold together

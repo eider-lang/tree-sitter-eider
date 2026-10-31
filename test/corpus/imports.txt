@@ -1,0 +1,223 @@
+============================================================
+Dotted import: one segment and several
+============================================================
+
+import json
+import core.sys
+import json.stream
+import pkg.manifest
+
+------------------------------------------------------------
+
+(source_file
+  (import_declaration
+    (module_path
+      (identifier)))
+  (import_declaration
+    (module_path
+      (identifier)
+      (identifier)))
+  (import_declaration
+    (module_path
+      (identifier)
+      (identifier)))
+  (import_declaration
+    (module_path
+      (identifier)
+      (identifier))))
+
+============================================================
+Dotted import with an alias
+============================================================
+
+import std.encoding as enc
+
+------------------------------------------------------------
+
+(source_file
+  (import_declaration
+    (module_path
+      (identifier)
+      (identifier))
+    (identifier)))
+
+============================================================
+Package namespace import
+============================================================
+
+import std
+
+fn main() {
+    let parts = std.bytes.split(x)
+}
+
+------------------------------------------------------------
+
+(source_file
+  (import_declaration
+    (module_path
+      (identifier)))
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (method_call_expression
+          (field_expression
+            (identifier)
+            (field_identifier))
+          (field_identifier)
+          (arguments
+            (identifier)))))))
+
+============================================================
+Import group on one line
+============================================================
+
+import std.{bytes, encoding, fs}
+
+------------------------------------------------------------
+
+(source_file
+  (import_declaration
+    (module_path
+      (identifier))
+    (import_group
+      (import_member
+        (module_path
+          (identifier)))
+      (import_member
+        (module_path
+          (identifier)))
+      (import_member
+        (module_path
+          (identifier))))))
+
+============================================================
+Import group across lines: aliases, dotted members, trailing comma
+============================================================
+
+import std.{
+    bytes,
+    fs as files,
+    encoding.base64,
+}
+fn main() {}
+
+------------------------------------------------------------
+
+(source_file
+  (import_declaration
+    (module_path
+      (identifier))
+    (import_group
+      (import_member
+        (module_path
+          (identifier)))
+      (import_member
+        (module_path
+          (identifier))
+        (identifier))
+      (import_member
+        (module_path
+          (identifier)
+          (identifier)))))
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block)))
+
+============================================================
+Quoted and dotted imports together
+============================================================
+
+import "std/fs"
+import "util.ei" as u
+import std.fs
+import std.{bytes}
+
+------------------------------------------------------------
+
+(source_file
+  (import_declaration
+    (string_literal
+      (string_content)))
+  (import_declaration
+    (string_literal
+      (string_content))
+    (identifier))
+  (import_declaration
+    (module_path
+      (identifier)
+      (identifier)))
+  (import_declaration
+    (module_path
+      (identifier))
+    (import_group
+      (import_member
+        (module_path
+          (identifier))))))
+
+============================================================
+Types through a package namespace
+============================================================
+
+fn f(b: std.bytes.Buf) -> std.io.Error {
+    let x: std.strings.Builder = std.strings.Builder.new()
+    let xs: List[std.bytes.Buf] = List.new()
+    std.fs.Kind.Dir
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (scoped_type_identifier
+          (identifier)
+          (identifier)
+          (type_identifier))))
+    (scoped_type_identifier
+      (identifier)
+      (identifier)
+      (type_identifier))
+    (block
+      (let_declaration
+        (identifier)
+        (scoped_type_identifier
+          (identifier)
+          (identifier)
+          (type_identifier))
+        (method_call_expression
+          (field_expression
+            (field_expression
+              (identifier)
+              (field_identifier))
+            (field_identifier))
+          (field_identifier)
+          (arguments)))
+      (let_declaration
+        (identifier)
+        (generic_type
+          (type_identifier)
+          (type_arguments
+            (scoped_type_identifier
+              (identifier)
+              (identifier)
+              (type_identifier))))
+        (method_call_expression
+          (identifier)
+          (field_identifier)
+          (arguments)))
+      (expression_statement
+        (field_expression
+          (field_expression
+            (field_expression
+              (identifier)
+              (field_identifier))
+            (field_identifier))
+          (field_identifier))))))

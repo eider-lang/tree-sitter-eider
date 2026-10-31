@@ -14,7 +14,7 @@
  * terminator, nor is one before a line starting with `.` (a method chain, parse.ei's
  * `at_chain_line`).
  *
- * Covers the syntax of docs/compiler.md through C8.25 (bitwise operators, `()`, `let mut` and
+ * Covers the syntax of docs/compiler.md through C8.26 (dotted imports; C8.25: bitwise operators, `()`, `let mut` and
  * `mut` patterns, `inout` in fn types and closures, string escapes, type aliases,
  * `for (k, v)`, `impl From[E] for T`, `while let`, labeled loops, method chains across lines).
  */
@@ -102,7 +102,10 @@ module.exports = grammar({
     $._item,
   ],
 
-  conflicts: $ => [],
+  // `import std.` then `{` (a group) or a segment: decided by the token after the `.`
+  conflicts: $ => [
+    [$.module_path],
+  ],
 
   rules: {
     // ---- program
@@ -131,10 +134,35 @@ module.exports = grammar({
       repeat(seq('.', field('name', $.identifier))),
     ),
 
-    // IImport
+    // IImport: `import "path.ei" [as a]` or a dotted module path (docs/compiler.md, "C8.26"):
+    // `import std.fs [as f]`, `import std` (a package namespace) or a group
+    // `import std.{bytes, fs as files, encoding.base64,}` (parse.ei's dotted_import)
     import_declaration: $ => seq(
       'import',
-      field('path', $.string_literal),
+      choice(
+        seq(
+          field('path', $.string_literal),
+          optional(seq('as', field('alias', $.identifier))),
+        ),
+        seq(
+          field('path', $.module_path),
+          optional(choice(
+            seq('as', field('alias', $.identifier)),
+            seq('.', field('group', $.import_group)),
+          )),
+        ),
+      ),
+    ),
+
+    // `a.b.c`: segments are identifiers
+    module_path: $ => seq($.identifier, repeat(seq('.', $.identifier))),
+
+    // `{ member, ... }` after `prefix.`; newlines and a trailing comma allowed
+    import_group: $ => seq('{', commaSep1($.import_member), '}'),
+
+    // one module of a group: `b.c [as d]`, relative to the group's prefix
+    import_member: $ => seq(
+      field('path', $.module_path),
       optional(seq('as', field('alias', $.identifier))),
     ),
 
@@ -332,11 +360,13 @@ module.exports = grammar({
       $.parenthesized_type,
     ),
 
-    // TName with a qualifier (`alias.Name`)
-    // (approximation: the compiler only qualifies when `path` is an import alias; this
-    // grammar can't know aliases, so `x as T.f` reads `T.f` as a qualified type)
+    // TName with a qualifier (`alias.Name`, or `std.bytes.Buf` through a package namespace,
+    // docs/compiler.md, "C8.26"): one `path` field per qualifier segment
+    // (approximation: the compiler only qualifies when `path` is an import alias or
+    // namespace; this grammar can't know them, so `x as T.f` reads `T.f` as a qualified type)
     scoped_type_identifier: $ => prec(1, seq(
       field('path', $.identifier),
+      repeat(seq('.', field('path', $.identifier))),
       '.',
       field('name', typeId($)),
     )),
