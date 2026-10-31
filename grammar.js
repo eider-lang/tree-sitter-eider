@@ -11,23 +11,36 @@
  * (src/scanner.c) then emits `_newline` (blocks, match arms) or `_item_newline` (top level,
  * trait and impl bodies). It also mirrors parse.ei's `peek_nonnl` look-aheads: a newline
  * followed by `else`, `->` or `uses` (and, between items, `{` or a variant's `|`) is not a
- * terminator.
+ * terminator, nor is one before a line starting with `.` (a method chain, parse.ei's
+ * `at_chain_line`).
+ *
+ * Covers the syntax of docs/compiler.md through C8.25 (bitwise operators, `()`, `let mut` and
+ * `mut` patterns, `inout` in fn types and closures, string escapes, type aliases,
+ * `for (k, v)`, `impl From[E] for T`, `while let`, labeled loops, method chains across lines).
  */
 
 /// <reference types="tree-sitter-cli/dsl" />
 // @ts-check
 
+// parse.ei's levels, loosest first (docs/compiler.md, "C8.2"): `||`, `&&`, comparisons, `|`,
+// `^`, `&`, shifts, `+ -`, `* / %`, `as`, unary. The compiler rejects some mixes of the
+// bitwise groups with E0002 (a syntax error that still yields the whole tree, grouped as
+// below); the grammar accepts them with these precedences.
 const PREC = {
   lambda: -1,
   range: 0,
   or: 1,
   and: 2,
   compare: 3,
-  add: 4,
-  mul: 5,
-  cast: 6,
-  unary: 7,
-  postfix: 8,
+  bitor: 4,
+  bitxor: 5,
+  bitand: 6,
+  shift: 7,
+  add: 8,
+  mul: 9,
+  cast: 10,
+  unary: 11,
+  postfix: 12,
 };
 
 /** `rule (, rule)* ,?` */
@@ -102,6 +115,7 @@ module.exports = grammar({
       $.module_declaration,
       $.import_declaration,
       $.type_declaration,
+      $.type_alias_declaration,
       $.function_declaration,
       $.function_signature,
       $.const_declaration,
@@ -134,6 +148,16 @@ module.exports = grammar({
       optional(field('type_parameters', $.type_parameters)),
       '=',
       field('body', choice($.record_body, $.variant_list)),
+    ),
+
+    // IType with a target (docs/compiler.md, "C8.18"): `type Handler = fn(Request) -> Response`
+    type_alias_declaration: $ => seq(
+      optional($.visibility_modifier),
+      'type',
+      field('name', typeId($)),
+      optional(field('type_parameters', $.type_parameters)),
+      '=',
+      field('type', $._type),
     ),
 
     // fields are separated by `,` or a newline
@@ -252,7 +276,8 @@ module.exports = grammar({
       choice(
         field('type', $._type),
         seq(
-          field('trait', choice(typeId($), $.scoped_type_identifier)),
+          // a trait, or one with type arguments (`From[E]`: docs/compiler.md, "C8.21")
+          field('trait', choice(typeId($), $.scoped_type_identifier, $.generic_type)),
           'for',
           field('type', $._type),
         ),
@@ -356,7 +381,15 @@ module.exports = grammar({
       optional(seq('->', field('return_type', $._type))),
     )),
 
-    function_type_parameters: $ => seq('(', commaSep($._type), ')'),
+    // `fn(inout T) -> R` (docs/compiler.md, "C8.7")
+    function_type_parameters: $ => seq('(', commaSep($._function_type_parameter), ')'),
+
+    _function_type_parameter: $ => choice(
+      $._type,
+      alias($._inout_type, $.inout_type),
+    ),
+
+    _inout_type: $ => seq($.inout_modifier, $._type),
 
     // ---- statements
     // Block
@@ -377,16 +410,25 @@ module.exports = grammar({
       $.expression_statement,
       $.while_statement,
       $.for_statement,
+      $.labeled_statement,
       $.return_statement,
       $.break_statement,
       $.continue_statement,
       $.assert_statement,
     ),
 
-    // SLet / SLetPat
+    // SLet / SLetPat: `let`, `let mut` (docs/compiler.md, "C8.6") or the deprecated `var`.
+    // `mut` is a contextual word: `let mut = 1` declares a variable named `mut`.
     let_declaration: $ => seq(
-      choice('let', alias('var', $.mutable_specifier)),
       choice(
+        seq('let', optional($.mutable_specifier)),
+        alias('var', $.mutable_specifier),
+      ),
+      choice(
+        seq(
+          field('name', alias('mut', $.identifier)),
+          optional(seq(':', field('type', $._type))),
+        ),
         seq(
           field('name', $.identifier),
           optional(seq(':', field('type', $._type))),
@@ -397,27 +439,31 @@ module.exports = grammar({
       field('value', $._expression),
     ),
 
+    mutable_specifier: _ => 'mut',
+
     // SAssign
     assignment_statement: $ => seq(
       field('left', $._expression),
-      field('operator', choice('=', '+=', '-=', '*=', '/=', '%=')),
+      field('operator', choice(
+        '=', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=', '>>=',
+      )),
       field('right', $._expression),
     ),
 
     // SExpr
     expression_statement: $ => $._expression,
 
-    // SWhile
+    // SWhile; `while let` (docs/compiler.md, "C8.22") has a let_condition
     while_statement: $ => seq(
       'while',
-      field('condition', $._expression),
+      field('condition', choice($._expression, $.let_condition)),
       field('body', $.block),
     ),
 
-    // SFor (`lo..hi`) / SForEach
+    // SFor (`lo..hi`) / SForEach; a pattern in parentheses (`for (k, v) in m`, "C8.20")
     for_statement: $ => seq(
       'for',
-      field('variable', $.identifier),
+      field('variable', choice($.identifier, $.tuple_pattern, $.parenthesized_pattern)),
       'in',
       field('iterable', choice($._expression, $.range)),
       field('body', $.block),
@@ -432,9 +478,16 @@ module.exports = grammar({
     // SReturn
     return_statement: $ => prec.right(seq('return', optional($._expression))),
 
-    // SBreak / SContinue
-    break_statement: _ => 'break',
-    continue_statement: _ => 'continue',
+    // a loop label (docs/compiler.md, "C8.22"): `rows: for ...`, `outer: while ...`
+    labeled_statement: $ => seq(
+      field('label', alias($.identifier, $.label)),
+      ':',
+      field('body', choice($.for_statement, $.while_statement)),
+    ),
+
+    // SBreak / SContinue, with an optional label on the same line
+    break_statement: $ => prec.right(seq('break', optional(field('label', alias($.identifier, $.label))))),
+    continue_statement: $ => prec.right(seq('continue', optional(field('label', alias($.identifier, $.label))))),
 
     // SAssert
     assert_statement: $ => prec.right(seq(
@@ -447,9 +500,11 @@ module.exports = grammar({
     _expression: $ => choice(
       $.integer_literal,
       $.string_literal,
+      $.concatenated_string,
       $.boolean_literal,
       $.identifier,
       $.self,
+      $.unit_expression,
       $.unary_expression,
       $.binary_expression,
       $.call_expression,
@@ -471,7 +526,7 @@ module.exports = grammar({
 
     // EUnary
     unary_expression: $ => prec(PREC.unary, seq(
-      field('operator', choice('-', '!')),
+      field('operator', choice('-', '!', '~')),
       field('operand', $._expression),
     )),
 
@@ -481,6 +536,10 @@ module.exports = grammar({
         [PREC.or, '||'],
         [PREC.and, '&&'],
         [PREC.compare, choice('==', '!=', '<', '<=', '>', '>=')],
+        [PREC.bitor, '|'],
+        [PREC.bitxor, '^'],
+        [PREC.bitand, '&'],
+        [PREC.shift, choice('<<', '>>')],
         [PREC.add, choice('+', '-', '+%', '-%')],
         [PREC.mul, choice('*', '/', '%', '*%')],
       ];
@@ -559,6 +618,12 @@ module.exports = grammar({
 
     parenthesized_expression: $ => seq('(', $._expression, ')'),
 
+    // `()`, the unit value (docs/compiler.md, "C8.2"): an empty ETuple
+    unit_expression: _ => seq('(', ')'),
+
+    // adjacent literals on one line are one literal (docs/compiler.md, "C8.17")
+    concatenated_string: $ => prec.right(seq($.string_literal, repeat1($.string_literal))),
+
     // EUnsafe
     unsafe_block: $ => seq('unsafe', $.block),
 
@@ -574,8 +639,9 @@ module.exports = grammar({
 
     lambda_parameters: $ => seq('|', commaSep($.lambda_parameter), '|'),
 
-    // LParam
+    // LParam; `|inout x|` (docs/compiler.md, "C8.7")
     lambda_parameter: $ => seq(
+      optional($.inout_modifier),
       field('name', choice($.identifier, $.self)),
       optional(seq(':', field('type', $._type))),
     ),
@@ -633,6 +699,7 @@ module.exports = grammar({
     _pattern: $ => choice(
       $.wildcard_pattern,
       $.identifier,
+      $.mut_pattern,
       $.scoped_identifier,
       $.integer_literal,
       $.negative_literal,
@@ -642,6 +709,9 @@ module.exports = grammar({
       $.tuple_pattern,
       $.parenthesized_pattern,
     ),
+
+    // PName with the mutable flag (docs/compiler.md, "C8.6"): `mut x`
+    mut_pattern: $ => seq($.mutable_specifier, field('name', $.identifier)),
 
     // PWild
     wildcard_pattern: _ => '_',
@@ -691,7 +761,12 @@ module.exports = grammar({
       token.immediate('"'),
     ),
 
-    escape_sequence: _ => token.immediate(/\\[nt"\\]/),
+    // docs/compiler.md, "C8.17": `\n \r \t \" \\`, `\x00`..`\x7f`, `\u{...}` (1 to 6 hex digits)
+    escape_sequence: _ => token.immediate(choice(
+      /\\[nrt"\\]/,
+      /\\x[0-7][0-9a-fA-F]/,
+      /\\u\{[0-9a-fA-F]{1,6}\}/,
+    )),
 
     // EBool
     boolean_literal: _ => choice('true', 'false'),

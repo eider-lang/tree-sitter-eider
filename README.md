@@ -10,25 +10,33 @@ readable versions of the AST kinds (`IFn` → `function_declaration`, `EMethod` 
 
 ## What it covers
 
-- **Items**: `module a.b`, `import "path.ei" [as alias]`, `[pub] type` records
+- **Items**: `module a.b`, `import "path.ei" [as alias]` (path or package imports,
+  `"std/fs"`), `[pub] type` records
   (`{ a: T, b: U }`, comma- or newline-separated) and sum types (`| A | B(x: T, U)`, one per
-  line or inline), generics with bounds (`[T: A + alias.B]`), functions with `pub`,
+  line or inline), type aliases (`type Handler = fn(Request) -> Response`,
+  `type Pairs[K, V] = List[(K, V)]`), generics with bounds (`[T: A + alias.B]`), functions with `pub`,
   `extern "c"`, `export`, `unsafe`, `inout` and `self` parameters, `-> T`, `uses cap, ...`
   (signatures may span lines), traits (signatures and default bodies), `impl[T] Trait for T`,
+  `impl From[E] for T`,
   `const` / `comptime`, `test "name" { }`.
 - **Types**: names, `alias.Name`, `Name[A, B]`, `[T; n]`, `()`, `(A, B)`, `(A,)`, `(A)`,
-  `fn(A, B) -> R`.
-- **Statements**: `let` / `var` (with a type or a tuple pattern), `=` `+=` `-=` `*=` `/=`
-  `%=`, `while`, `for x in a..b`, `for x in xs`, `return`, `break`, `continue`,
+  `fn(A, inout B) -> R`.
+- **Statements**: `let`, `let mut` and the deprecated `var` (with a type or a tuple pattern;
+  `let mut = 1` names a variable `mut`), `=` `+=` `-=` `*=` `/=` `%=` `&=` `|=` `^=` `<<=`
+  `>>=`, `while`, `while let`, `for x in a..b`, `for x in xs`, `for (k, v) in m`, labeled
+  loops (`rows: for ...`), `return`, `break [label]`, `continue [label]`,
   `assert cond[, "message"]`, expression statements.
 - **Expressions**: every binary operator with parse.ei's precedence (`||` < `&&` <
-  comparisons < `+ - +% -%` < `* / % *%` < `as` < unary `- !` < postfix), calls with `inout`
-  arguments, method calls, fields (`.name`, `.0`), indexing, `?`, arrays, `[x; n]`, tuples,
-  blocks, `unsafe { }`, lambdas (`|a, b: T| -> R body`, `|| body`), `if` / `else if` /
+  comparisons < `|` < `^` < `&` < `<< >>` < `+ - +% -%` < `* / % *%` < `as` < unary `- ! ~`
+  < postfix), calls with `inout`
+  arguments, method calls, fields (`.name`, `.0`), method chains continued on lines that
+  start with `.`, indexing, `?`, arrays, `[x; n]`, tuples, `()`,
+  blocks, `unsafe { }`, lambdas (`|a, inout b: T| -> R body`, `|| body`), `if` / `else if` /
   `else`, `if let`, `match` with `|` alternatives and statement arms (`=> return x`).
-- **Patterns**: `_`, names, `a.b.C`, integers (also negative), strings, booleans,
-  `Variant(p, ...)`, tuples.
-- **Lexical**: identifiers, decimal and hex integers with `_`, strings with `\n \t \" \\`,
+- **Patterns**: `_`, names, `mut x`, `a.b.C`, integers (also negative), strings, booleans,
+  `Variant(p, ...)`, tuples, `()`.
+- **Lexical**: identifiers, decimal and hex integers with `_`, strings with `\n \r \t \" \\`,
+  `\x00`..`\x7f` and `\u{...}` (adjacent literals on one line are one string),
   `//` and (non-nesting) `/* */` comments. Eider's keywords (all but `null`) are reserved, so `let fn = 1`
   is an error, as in the compiler.
 
@@ -39,7 +47,12 @@ Newlines terminate statements, match arms and items, but parse.ei skips them in 
 scanner (`src/scanner.c`, about 150 lines, documented at the top) emits a terminator token only
 when the parser can accept one at that point, so the newline is skipped wherever parse.ei
 calls `skip_nl`. It also mirrors parse.ei's look-aheads past newlines: a line break followed by
-`else`, `->` or `uses`, or between items by `{` or a variant's `|`, continues the construct.
+`else`, `->` or `uses`, or between items by `{` or a variant's `|`, continues the construct,
+and so does a line that starts with `.` (a method chain; docs/compiler.md, "C8.25").
+
+The grammar follows eider-lang's docs/compiler.md through C8.25. A syntax change there
+updates this grammar in the same wave: eider-lang's `scripts/verify.sh` runs
+`scripts/check-eider-lang.sh` on its checkout (the "tools" leg, `scripts/check-tools.sh`).
 
 ### Known approximations
 
@@ -49,8 +62,10 @@ calls `skip_nl`. It also mirrors parse.ei's look-aheads past newlines: a line br
 - The grammar accepts a few things the compiler rejects after parsing or in checks it makes
   while parsing: bounds on a type declaration's parameters, an `extern` ABI other than `"c"`,
   an `extern` function with a body, array lengths of 0 or above `u32`, integer literals too
-  large for `i128`, `null` (it parses as an identifier), and a newline before the `=` of a
-  `const`.
+  large for `i128`, `null` (it parses as an identifier), a newline before the `=` of a
+  `const`, bitwise operators mixed without parentheses (`a & b == c`, E0002, which the
+  compiler also parses to a whole tree), and string literals joined across a line break
+  inside brackets.
 
 ## Building and testing
 
@@ -63,10 +78,18 @@ npx tree-sitter generate     # grammar.js -> src/parser.c (committed)
 npx tree-sitter test         # test/corpus/*.txt
 npx tree-sitter parse FILE.ei
 npx tree-sitter highlight -p . FILE.ei
+scripts/check-eider-lang.sh [path/to/eider-lang]
 scripts/check-repo.sh [path/to/eider-lang]
 ```
 
 Without `npm install`, `npx tree-sitter-cli@0.27.1 <command>` does the same.
+
+`scripts/check-eider-lang.sh` parses every `.ei` file of an eider-lang checkout (default
+`$EIDER_LANG`, else `../eider-lang`) and exits 1 on any `ERROR` or `MISSING` node. It needs no
+compiler: the files meant not to parse are skipped by eider-lang's naming conventions
+(`compiler/tests/{lex,parse,lex_ok}/`, a first line `// expect: E0001|E0302|E0402`,
+`bad_parse.ei`, and `compiler/tests/check/multi` programs whose recorded diagnostics have
+E0001); the script's header lists them. eider-lang's `scripts/check-tools.sh` runs it.
 
 `scripts/check-repo.sh` parses every `.ei` file of an eider-lang checkout (default
 `../eider-lang`, skipping `target/`, `.claude/` and `deps/`) and reports how many have

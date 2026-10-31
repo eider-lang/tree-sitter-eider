@@ -20,6 +20,8 @@
  *   `->`, `uses`  a return type or capability list on the next line of a signature
  *   `{`           a body on the next line of a trait method or extern fn (ITEM_NEWLINE only)
  *   `|`           the next variant of a sum type (ITEM_NEWLINE only; `||` does not count)
+ *   `.`           a method chain or field access continued on the next line
+ *                 (docs/compiler.md, "C8.25"; `..` does not count)
  *
  * The scanner keeps no state.
  */
@@ -132,6 +134,10 @@ bool tree_sitter_eider_external_scanner_scan(void *payload, TSLexer *lexer, cons
       break;
     case '{':
       if (item) return false;
+      break;
+    case '.':
+      advance(lexer);
+      if (lexer->lookahead != '.') return false;
       break;
     case '|':
       advance(lexer);

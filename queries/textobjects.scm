@@ -26,6 +26,9 @@
 (type_declaration
   body: (_) @class.inner) @class.outer
 
+(type_alias_declaration
+  type: (_) @class.inner) @class.outer
+
 (trait_declaration
   body: (declaration_list
     .
@@ -121,6 +124,9 @@
 
 (for_statement
   body: (block) @loop.inner) @loop.outer
+
+; a labeled loop (`rows: for ...`) includes its label
+(labeled_statement) @loop.outer
 
 (return_statement
   (_)? @return.inner) @return.outer

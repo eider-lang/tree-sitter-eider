@@ -1,6 +1,7 @@
 [
   (function_declaration)
   (type_declaration)
+  (type_alias_declaration)
   (trait_declaration)
   (impl_declaration)
   (test_declaration)

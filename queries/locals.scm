@@ -6,6 +6,7 @@
   (function_signature)
   (lambda_expression)
   (for_statement)
+  (while_statement)
   (match_arm)
   (if_expression)
   (impl_declaration)
@@ -24,6 +25,9 @@
   name: (identifier) @local.definition.function)
 
 (type_declaration
+  name: (type_identifier) @local.definition.type)
+
+(type_alias_declaration
   name: (type_identifier) @local.definition.type)
 
 (trait_declaration
@@ -68,6 +72,10 @@
 
 (let_condition
   pattern: (identifier) @local.definition.var)
+
+; `mut x` in any pattern (docs/compiler.md, "C8.6")
+(mut_pattern
+  name: (identifier) @local.definition.var)
 
 ; References
 (identifier) @local.reference

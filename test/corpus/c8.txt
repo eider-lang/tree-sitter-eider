@@ -1,0 +1,712 @@
+============================================================
+Bitwise operators and their precedence (C8.2)
+============================================================
+
+fn f(x: u32, n: u32) -> u32 {
+    let a = x >> 4 & 15 | x ^ 1
+    let b = 1 << n == m
+    ~x & ~0
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_identifier))
+      (parameter
+        (identifier)
+        (type_identifier)))
+    (type_identifier)
+    (block
+      (let_declaration
+        (identifier)
+        (binary_expression
+          (binary_expression
+            (binary_expression
+              (identifier)
+              (integer_literal))
+            (integer_literal))
+          (binary_expression
+            (identifier)
+            (integer_literal))))
+      (let_declaration
+        (identifier)
+        (binary_expression
+          (binary_expression
+            (integer_literal)
+            (identifier))
+          (identifier)))
+      (expression_statement
+        (binary_expression
+          (unary_expression
+            (identifier))
+          (unary_expression
+            (integer_literal)))))))
+
+============================================================
+Bitwise compound assignments (C8.2)
+============================================================
+
+fn f() {
+    x &= 1
+    x |= 2
+    x ^= 3
+    x <<= 4
+    x >>= 5
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (assignment_statement
+        (identifier)
+        (integer_literal))
+      (assignment_statement
+        (identifier)
+        (integer_literal))
+      (assignment_statement
+        (identifier)
+        (integer_literal))
+      (assignment_statement
+        (identifier)
+        (integer_literal))
+      (assignment_statement
+        (identifier)
+        (integer_literal)))))
+
+============================================================
+Unit value and pattern (C8.2)
+============================================================
+
+fn f() -> Result[(), E] {
+    match r {
+        Ok(()) => return ()
+        Err(e) => {}
+    }
+    Ok(())
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (unit_type)
+        (type_identifier)))
+    (block
+      (expression_statement
+        (match_expression
+          (identifier)
+          (match_block
+            (match_arm
+              (variant_pattern
+                (identifier)
+                (tuple_pattern))
+              (return_statement
+                (unit_expression)))
+            (match_arm
+              (variant_pattern
+                (identifier)
+                (identifier))
+              (block)))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (arguments
+            (unit_expression)))))))
+
+============================================================
+Package imports (C8.3)
+============================================================
+
+import "std/fs"
+import "json"
+import "eiderc/ide" as ide
+
+------------------------------------------------------------
+
+(source_file
+  (import_declaration
+    (string_literal
+      (string_content)))
+  (import_declaration
+    (string_literal
+      (string_content)))
+  (import_declaration
+    (string_literal
+      (string_content))
+    (identifier)))
+
+============================================================
+Operation trait impls and bounds (C8.4)
+============================================================
+
+impl Eq for Name {
+    fn eq(self, other: Self) -> bool { self.n == other.n }
+}
+
+impl[T: Show + Eq] Show for Tagged[T] {
+    fn show(self, inout out: String) { out.push_str("t") }
+}
+
+------------------------------------------------------------
+
+(source_file
+  (impl_declaration
+    (type_identifier)
+    (type_identifier)
+    (declaration_list
+      (function_declaration
+        (identifier)
+        (parameters
+          (parameter
+            (self))
+          (parameter
+            (identifier)
+            (type_identifier)))
+        (type_identifier)
+        (block
+          (expression_statement
+            (binary_expression
+              (field_expression
+                (self)
+                (field_identifier))
+              (field_expression
+                (identifier)
+                (field_identifier))))))))
+  (impl_declaration
+    (type_parameters
+      (type_parameter
+        (type_identifier)
+        (trait_bounds
+          (type_identifier)
+          (type_identifier))))
+    (type_identifier)
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (type_identifier)))
+    (declaration_list
+      (function_declaration
+        (identifier)
+        (parameters
+          (parameter
+            (self))
+          (parameter
+            (inout_modifier)
+            (identifier)
+            (type_identifier)))
+        (block
+          (expression_statement
+            (method_call_expression
+              (identifier)
+              (field_identifier)
+              (arguments
+                (string_literal
+                  (string_content))))))))))
+
+============================================================
+Let mut and mut patterns (C8.6)
+============================================================
+
+fn f() {
+    let mut x = xs[0].copy()
+    let mut y: i32 = 1
+    let mut = 2
+    let (mut a, b) = pair
+    match o {
+        Pending(mut p) => { p.n += 1 }
+        _ => {}
+    }
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (mutable_specifier)
+        (identifier)
+        (method_call_expression
+          (index_expression
+            (identifier)
+            (integer_literal))
+          (field_identifier)
+          (arguments)))
+      (let_declaration
+        (mutable_specifier)
+        (identifier)
+        (type_identifier)
+        (integer_literal))
+      (let_declaration
+        (identifier)
+        (integer_literal))
+      (let_declaration
+        (tuple_pattern
+          (mut_pattern
+            (mutable_specifier)
+            (identifier))
+          (identifier))
+        (identifier))
+      (expression_statement
+        (match_expression
+          (identifier)
+          (match_block
+            (match_arm
+              (variant_pattern
+                (identifier)
+                (mut_pattern
+                  (mutable_specifier)
+                  (identifier)))
+              (block
+                (assignment_statement
+                  (field_expression
+                    (identifier)
+                    (field_identifier))
+                  (integer_literal))))
+            (match_arm
+              (wildcard_pattern)
+              (block))))))))
+
+============================================================
+Ref and fn types with inout parameters (C8.7)
+============================================================
+
+type Log = { r: Ref[List[i32]], step: fn(inout i32, i32) -> bool }
+
+------------------------------------------------------------
+
+(source_file
+  (type_declaration
+    (type_identifier)
+    (record_body
+      (field_declaration
+        (field_identifier)
+        (generic_type
+          (type_identifier)
+          (type_arguments
+            (generic_type
+              (type_identifier)
+              (type_arguments
+                (type_identifier))))))
+      (field_declaration
+        (field_identifier)
+        (function_type
+          (function_type_parameters
+            (inout_type
+              (inout_modifier)
+              (type_identifier))
+            (type_identifier))
+          (type_identifier))))))
+
+============================================================
+Closures with inout parameters (C8.7)
+============================================================
+
+fn f() {
+    let bump = |inout n: i32, by: i32| { n += by }
+    bump(inout x, 2)
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (lambda_expression
+          (lambda_parameters
+            (lambda_parameter
+              (inout_modifier)
+              (identifier)
+              (type_identifier))
+            (lambda_parameter
+              (identifier)
+              (type_identifier)))
+          (block
+            (assignment_statement
+              (identifier)
+              (identifier)))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (arguments
+            (inout_argument
+              (identifier))
+            (integer_literal)))))))
+
+============================================================
+String escapes and joined literals (C8.17)
+============================================================
+
+fn f() {
+    let a = "\r\n\x41\u{1F600}\"\\"
+    let b = "ab" "cd"
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (string_literal
+          (escape_sequence)
+          (escape_sequence)
+          (escape_sequence)
+          (escape_sequence)
+          (escape_sequence)
+          (escape_sequence)))
+      (let_declaration
+        (identifier)
+        (concatenated_string
+          (string_literal
+            (string_content))
+          (string_literal
+            (string_content)))))))
+
+============================================================
+Type aliases (C8.18)
+============================================================
+
+type Handler = fn(Request) -> Response
+pub type Pairs[K, V] = List[(K, V)]
+type Id = u64
+
+------------------------------------------------------------
+
+(source_file
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (function_type_parameters
+        (type_identifier))
+      (type_identifier)))
+  (type_alias_declaration
+    (visibility_modifier)
+    (type_identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier))
+      (type_parameter
+        (type_identifier)))
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (tuple_type
+          (type_identifier)
+          (type_identifier)))))
+  (type_alias_declaration
+    (type_identifier)
+    (type_identifier)))
+
+============================================================
+Iterating a Map with a tuple pattern (C8.20)
+============================================================
+
+fn f() {
+    for (k, v) in m {
+        print(k)
+    }
+    for (i, (mut a, _)) in xs {}
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (for_statement
+        (tuple_pattern
+          (identifier)
+          (identifier))
+        (identifier)
+        (block
+          (expression_statement
+            (call_expression
+              (identifier)
+              (arguments
+                (identifier))))))
+      (for_statement
+        (tuple_pattern
+          (identifier)
+          (tuple_pattern
+            (mut_pattern
+              (mutable_specifier)
+              (identifier))
+            (wildcard_pattern)))
+        (identifier)
+        (block)))))
+
+============================================================
+From impls (C8.21)
+============================================================
+
+impl From[ParseError] for AppError {
+    fn from(value: ParseError) -> Self { Parse(value) }
+}
+
+impl[T] From[T] for Tagged[T] {
+    fn from(value: T) -> Tagged[T] { Tagged(value) }
+}
+
+------------------------------------------------------------
+
+(source_file
+  (impl_declaration
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (type_identifier)))
+    (type_identifier)
+    (declaration_list
+      (function_declaration
+        (identifier)
+        (parameters
+          (parameter
+            (identifier)
+            (type_identifier)))
+        (type_identifier)
+        (block
+          (expression_statement
+            (call_expression
+              (identifier)
+              (arguments
+                (identifier))))))))
+  (impl_declaration
+    (type_parameters
+      (type_parameter
+        (type_identifier)))
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (type_identifier)))
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (type_identifier)))
+    (declaration_list
+      (function_declaration
+        (identifier)
+        (parameters
+          (parameter
+            (identifier)
+            (type_identifier)))
+        (generic_type
+          (type_identifier)
+          (type_arguments
+            (type_identifier)))
+        (block
+          (expression_statement
+            (call_expression
+              (identifier)
+              (arguments
+                (identifier)))))))))
+
+============================================================
+While let (C8.22)
+============================================================
+
+fn f() {
+    while let Some(x) = stack.pop() {
+        print(x)
+    }
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (while_statement
+        (let_condition
+          (variant_pattern
+            (identifier)
+            (identifier))
+          (method_call_expression
+            (identifier)
+            (field_identifier)
+            (arguments)))
+        (block
+          (expression_statement
+            (call_expression
+              (identifier)
+              (arguments
+                (identifier)))))))))
+
+============================================================
+Labeled loops, break and continue with labels (C8.22)
+============================================================
+
+fn f() {
+    rows: for i in 0..n {
+        cols: while j < m {
+            if a { continue rows }
+            break cols
+        }
+        inner: while let Some(x) = q.pop() { break inner }
+        break
+    }
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (labeled_statement
+        (label)
+        (for_statement
+          (identifier)
+          (range
+            (integer_literal)
+            (identifier))
+          (block
+            (labeled_statement
+              (label)
+              (while_statement
+                (binary_expression
+                  (identifier)
+                  (identifier))
+                (block
+                  (expression_statement
+                    (if_expression
+                      (identifier)
+                      (block
+                        (continue_statement
+                          (label)))))
+                  (break_statement
+                    (label)))))
+            (labeled_statement
+              (label)
+              (while_statement
+                (let_condition
+                  (variant_pattern
+                    (identifier)
+                    (identifier))
+                  (method_call_expression
+                    (identifier)
+                    (field_identifier)
+                    (arguments)))
+                (block
+                  (break_statement
+                    (label)))))
+            (break_statement)))))))
+
+============================================================
+Default (C8.23)
+============================================================
+
+fn f[T: Default]() -> T {
+    let s: String = String.default()
+    T.default()
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier)
+        (trait_bounds
+          (type_identifier))))
+    (parameters)
+    (type_identifier)
+    (block
+      (let_declaration
+        (identifier)
+        (type_identifier)
+        (method_call_expression
+          (identifier)
+          (field_identifier)
+          (arguments)))
+      (expression_statement
+        (method_call_expression
+          (identifier)
+          (field_identifier)
+          (arguments))))))
+
+============================================================
+Method chains across lines (C8.25)
+============================================================
+
+fn f() {
+    let b = Builder.new()
+        .name("x")
+
+        // a comment line between
+        .size(3)
+        .0
+    g(a
+        .b())
+    for i in 0..n {}
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (field_expression
+          (method_call_expression
+            (method_call_expression
+              (method_call_expression
+                (identifier)
+                (field_identifier)
+                (arguments))
+              (field_identifier)
+              (arguments
+                (string_literal
+                  (string_content))))
+            (line_comment)
+            (field_identifier)
+            (arguments
+              (integer_literal)))
+          (integer_literal)))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (arguments
+            (method_call_expression
+              (identifier)
+              (field_identifier)
+              (arguments)))))
+      (for_statement
+        (identifier)
+        (range
+          (integer_literal)
+          (identifier))
+        (block)))))

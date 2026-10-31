@@ -18,6 +18,16 @@
     "i8" "i16" "i32" "i64" "i128" "u8" "u16" "u32" "u64" "u128" "isize" "usize"
     "f32" "f64" "bool" "str" "Self"))
 
+; the language's built-in generic and prelude types
+((type_identifier) @type.builtin
+  (#any-of? @type.builtin
+    "String" "List" "Map" "Box" "Ref" "Option" "Result" "Ordering" "Mutex" "Chan" "Task"))
+
+; the prelude's operation traits (docs/compiler.md, "C8.4", "C8.21", "C8.23")
+((type_identifier) @type.builtin
+  (#any-of? @type.builtin
+    "Copy" "Eq" "Ord" "Hash" "Show" "Iter" "Drop" "From" "Default"))
+
 (field_identifier) @variable.member
 
 ((field_identifier) @constant
@@ -28,6 +38,9 @@
 
 (lambda_parameter
   name: (identifier) @variable.parameter)
+
+; loop labels: `rows: for ...`, `break rows`
+(label) @label
 
 (capability) @attribute
 
@@ -56,6 +69,9 @@
     name: (identifier) @function.method))
 
 (type_declaration
+  name: (type_identifier) @type.definition)
+
+(type_alias_declaration
   name: (type_identifier) @type.definition)
 
 (trait_declaration
@@ -134,6 +150,9 @@
 
 (boolean_literal) @boolean
 
+; `()`, the unit value
+(unit_expression) @constant.builtin
+
 (string_literal) @string
 
 (escape_sequence) @string.escape
@@ -182,8 +201,8 @@
   "while"
   "for"
   "in"
-  (break_statement)
-  (continue_statement)
+  "break"
+  "continue"
 ] @keyword.repeat
 
 "return" @keyword.return
@@ -233,6 +252,17 @@
   "*="
   "/="
   "%="
+  "&="
+  "|="
+  "^="
+  "<<="
+  ">>="
+  "&"
+  "|"
+  "^"
+  "~"
+  "<<"
+  ">>"
   ".."
   "?"
 ] @operator
