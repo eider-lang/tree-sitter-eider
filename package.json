@@ -21,7 +21,8 @@
     "build": "tree-sitter build -o eider.so",
     "test": "tree-sitter test",
     "check-repo": "scripts/check-repo.sh",
-    "check-eider-lang": "scripts/check-eider-lang.sh"
+    "check-eider-lang": "scripts/check-eider-lang.sh",
+    "check-version": "scripts/version.sh check"
   },
   "devDependencies": {
     "tree-sitter-cli": "0.27.1"

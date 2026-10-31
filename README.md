@@ -97,6 +97,17 @@ E0001); the script's header lists them. eider-lang's `scripts/check-tools.sh` ru
 files are valid; the lex/parse error fixtures it rejects are counted separately. It exits 1 if
 any valid file fails to parse cleanly.
 
+## Version
+
+`VERSION` holds the grammar's version, MAJOR.MINOR.PATCH (`CHANGELOG.md`). The grammar ships
+with the Eider toolchain: its MAJOR.MINOR is always eider-lang's (the language it parses), its
+PATCH its own, for grammar fixes between toolchain releases. `package.json`,
+`package-lock.json` and `tree-sitter.json` carry the same version: `scripts/version.sh check`
+says whether they agree (eider-lang's `scripts/check-tools.sh` runs it, and checks the
+MAJOR.MINOR against eider-lang's `VERSION`), `scripts/version.sh sync` writes `VERSION` into
+them. A release is cut from eider-lang (`scripts/version.sh bump`, `scripts/release.sh`, its
+`docs/site/tooling/releases.md`).
+
 ## Neovim
 
 With nvim-treesitter on its `main` branch, declare the parser in a `User TSUpdate` autocmd
