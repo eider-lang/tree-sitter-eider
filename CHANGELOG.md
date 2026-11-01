@@ -7,6 +7,13 @@ before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 
 ## Unreleased
 
+Raw and multi-line strings (eider-lang issue #13, docs/compiler.md C8.28):
+`raw_string_literal` (`r"..."`, `r#"..."#` with any number of `#`) and
+`multiline_string_literal` (`"""` at the end of a line ... a line starting with `"""`),
+read by the external scanner, which also reads the text of a multi-line f-string (`f"""`;
+`\` at the end of a line is an escape there). Both join adjacent literals and appear in
+patterns; highlighted as `@string`.
+
 f-strings (eider-lang issue #17, docs/compiler.md C8.28): `f_string`, `f"text {expr:spec}
 {{braces}}"`, with `string_content`, `escape_sequence`, `brace_escape` and `interpolation`
 (field `value`, an expression, and an optional `spec`, a `format_spec`) children. Highlights:

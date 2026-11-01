@@ -38,8 +38,8 @@ readable versions of the AST kinds (`IFn` → `function_declaration`, `EMethod` 
 - **Patterns**: `_`, names, `mut x`, `a.b.C`, integers (also negative), strings, booleans,
   `Variant(p, ...)`, tuples, `()`.
 - **Lexical**: identifiers, decimal and hex integers with `_`, strings with `\n \r \t \" \\`,
-  `\x00`..`\x7f` and `\u{...}` (adjacent literals on one line are one string), f-strings
-  `f"{x:>8}"` (C8.28),
+  `\x00`..`\x7f` and `\u{...}` (adjacent literals on one line are one string), raw strings
+  `r"..."`/`r#"..."#`, multi-line `"""` strings and f-strings `f"{x:>8}"`/`f"""` (C8.28),
   `//` and (non-nesting) `/* */` comments. Eider's keywords (all but `null`) are reserved, so `let fn = 1`
   is an error, as in the compiler.
 

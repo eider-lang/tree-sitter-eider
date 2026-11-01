@@ -14,7 +14,7 @@
  * terminator, nor is one before a line starting with `.` (a method chain, parse.ei's
  * `at_chain_line`).
  *
- * Covers the syntax of docs/compiler.md through C8.28 (f-strings; C8.26: dotted imports; C8.25: bitwise operators, `()`, `let mut` and
+ * Covers the syntax of docs/compiler.md through C8.28 (f-strings, raw and multi-line strings; C8.26: dotted imports; C8.25: bitwise operators, `()`, `let mut` and
  * `mut` patterns, `inout` in fn types and closures, string escapes, type aliases,
  * `for (k, v)`, `impl From[E] for T`, `while let`, labeled loops, method chains across lines).
  */
@@ -80,6 +80,13 @@ module.exports = grammar({
     $._newline,
     $._item_newline,
     $._error_sentinel,
+    // docs/compiler.md, "C8.28" (src/scanner.c): `r"..."`/`r#"..."#`, a `"""` string, the
+    // start, text and end of an `f"""` string
+    $.raw_string_literal,
+    $.multiline_string_literal,
+    $._fml_start,
+    $._fml_content,
+    $._fml_end,
   ],
 
   extras: $ => [
@@ -530,6 +537,8 @@ module.exports = grammar({
     _expression: $ => choice(
       $.integer_literal,
       $.string_literal,
+      $.raw_string_literal,
+      $.multiline_string_literal,
       $.concatenated_string,
       $.f_string,
       $.boolean_literal,
@@ -653,18 +662,33 @@ module.exports = grammar({
     unit_expression: _ => seq('(', ')'),
 
     // adjacent literals on one line are one literal (docs/compiler.md, "C8.17")
-    concatenated_string: $ => prec.right(seq($.string_literal, repeat1($.string_literal))),
+    concatenated_string: $ => prec.right(seq(
+      choice($.string_literal, $.raw_string_literal),
+      repeat1(choice($.string_literal, $.raw_string_literal)),
+    )),
 
-    // EFmt (docs/compiler.md, "C8.28"): `f"text {expr:spec} {{braces}}"`
-    f_string: $ => seq(
-      'f"',
-      repeat(choice(
-        alias(token.immediate(prec(1, /[^"\\{}\n]+/)), $.string_content),
-        $.escape_sequence,
-        $.brace_escape,
-        $.interpolation,
-      )),
-      token.immediate('"'),
+    // EFmt (docs/compiler.md, "C8.28"): `f"text {expr:spec} {{braces}}"`, or `f"""` ... `"""`
+    f_string: $ => choice(
+      seq(
+        'f"',
+        repeat(choice(
+          alias(token.immediate(prec(1, /[^"\\{}\n]+/)), $.string_content),
+          $.escape_sequence,
+          $.brace_escape,
+          $.interpolation,
+        )),
+        token.immediate('"'),
+      ),
+      seq(
+        $._fml_start,
+        repeat(choice(
+          alias($._fml_content, $.string_content),
+          $.escape_sequence,
+          $.brace_escape,
+          $.interpolation,
+        )),
+        $._fml_end,
+      ),
     ),
 
     brace_escape: _ => token.immediate(choice('{{', '}}')),
@@ -760,6 +784,8 @@ module.exports = grammar({
       $.negative_literal,
       $.boolean_literal,
       $.string_literal,
+      $.raw_string_literal,
+      $.multiline_string_literal,
       $.variant_pattern,
       $.tuple_pattern,
       $.parenthesized_pattern,
@@ -819,6 +845,8 @@ module.exports = grammar({
     // docs/compiler.md, "C8.17": `\n \r \t \" \\`, `\x00`..`\x7f`, `\u{...}` (1 to 6 hex digits)
     escape_sequence: _ => token.immediate(choice(
       /\\[nrt"\\]/,
+      // in an `f"""` string: a line joined to the next
+      /\\\r?\n/,
       /\\x[0-7][0-9a-fA-F]/,
       /\\u\{[0-9a-fA-F]{1,6}\}/,
     )),

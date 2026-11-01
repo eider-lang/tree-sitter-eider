@@ -23,6 +23,12 @@
  *   `.`           a method chain or field access continued on the next line
  *                 (docs/compiler.md, "C8.25"; `..` does not count)
  *
+ * It also reads the string literals of docs/compiler.md, "C8.28" that a regular expression
+ * can't: a raw string `r#"..."#` ends at `"` plus as many `#` as it began with, a `"""`
+ * string ends at the first line whose text starts with `"""`, and so does the text of an
+ * `f"""` string (which this scanner cuts at each `{`, `}` and `\`, for the grammar's
+ * interpolations, brace escapes and escapes).
+ *
  * The scanner keeps no state.
  */
 
@@ -34,6 +40,11 @@ enum TokenType {
   NEWLINE,
   ITEM_NEWLINE,
   ERROR_SENTINEL,
+  RAW_STRING,
+  ML_STRING,
+  FML_START,
+  FML_CONTENT,
+  FML_END,
 };
 
 void *tree_sitter_eider_external_scanner_create(void) { return NULL; }
@@ -101,17 +112,171 @@ static bool skip_blank(TSLexer *lexer) {
   }
 }
 
+static inline bool is_hspace(int32_t c) { return c == ' ' || c == '\t'; }
+
+/* After `"""` (or `f"""`): only spaces before the line break, which is consumed. */
+static bool rest_of_line_blank(TSLexer *lexer) {
+  while (is_hspace(lexer->lookahead) || lexer->lookahead == '\r') advance(lexer);
+  if (lexer->lookahead != '\n') return false;
+  advance(lexer);
+  return true;
+}
+
+/* Three quotes at the cursor (consumed as far as they match). */
+static bool three_quotes(TSLexer *lexer) {
+  for (int i = 0; i < 3; i++) {
+    if (lexer->lookahead != '"') return false;
+    advance(lexer);
+  }
+  return true;
+}
+
+/* `r"..."` or `r#"..."#` (any number of `#`), on one line. */
+static bool scan_raw(TSLexer *lexer) {
+  advance(lexer);
+  unsigned hashes = 0;
+  while (lexer->lookahead == '#') {
+    advance(lexer);
+    hashes++;
+  }
+  if (lexer->lookahead != '"') return false;
+  advance(lexer);
+  for (;;) {
+    if (lexer->eof(lexer) || lexer->lookahead == '\n') return false;
+    if (lexer->lookahead == '"') {
+      advance(lexer);
+      unsigned k = 0;
+      while (k < hashes && lexer->lookahead == '#') {
+        advance(lexer);
+        k++;
+      }
+      if (k == hashes) {
+        lexer->mark_end(lexer);
+        lexer->result_symbol = RAW_STRING;
+        return true;
+      }
+    } else {
+      advance(lexer);
+    }
+  }
+}
+
+/* A `"""` string: the opening line, the lines of text, the closing `"""`. */
+static bool scan_multiline(TSLexer *lexer) {
+  if (!three_quotes(lexer) || !rest_of_line_blank(lexer)) return false;
+  for (;;) {
+    while (is_hspace(lexer->lookahead)) advance(lexer);
+    if (lexer->lookahead == '"') {
+      advance(lexer);
+      if (lexer->lookahead == '"') {
+        advance(lexer);
+        if (lexer->lookahead == '"') {
+          advance(lexer);
+          lexer->mark_end(lexer);
+          lexer->result_symbol = ML_STRING;
+          return true;
+        }
+      }
+    }
+    while (!lexer->eof(lexer) && lexer->lookahead != '\n') advance(lexer);
+    if (lexer->eof(lexer)) return false;
+    advance(lexer);
+  }
+}
+
+/* Inside an `f"""` string: text up to a `{`, `}`, `\` or the closing line, or the closing
+   `"""` itself (with the line break and indentation before it). */
+static bool scan_fml(TSLexer *lexer, const bool *valid_symbols) {
+  bool any = false;
+  if (lexer->get_column(lexer) == 0) {
+    /* the first line of text may be the closing one */
+    while (is_hspace(lexer->lookahead)) advance(lexer);
+    if (lexer->lookahead == '"') {
+      advance(lexer);
+      if (lexer->lookahead == '"') {
+        advance(lexer);
+        if (lexer->lookahead == '"' && valid_symbols[FML_END]) {
+          advance(lexer);
+          lexer->mark_end(lexer);
+          lexer->result_symbol = FML_END;
+          return true;
+        }
+      }
+    }
+    any = true;
+  }
+  for (;;) {
+    int32_t c = lexer->lookahead;
+    if (lexer->eof(lexer) || c == '{' || c == '}' || c == '\\') {
+      if (!any || !valid_symbols[FML_CONTENT]) return false;
+      lexer->mark_end(lexer);
+      lexer->result_symbol = FML_CONTENT;
+      return true;
+    }
+    if (c == '\n') {
+      lexer->mark_end(lexer);
+      advance(lexer);
+      while (is_hspace(lexer->lookahead)) advance(lexer);
+      unsigned q = 0;
+      while (q < 3 && lexer->lookahead == '"') {
+        advance(lexer);
+        q++;
+      }
+      if (q == 3) {
+        if (any) {
+          if (!valid_symbols[FML_CONTENT]) return false;
+          lexer->result_symbol = FML_CONTENT;
+          return true;
+        }
+        if (!valid_symbols[FML_END]) return false;
+        lexer->mark_end(lexer);
+        lexer->result_symbol = FML_END;
+        return true;
+      }
+      any = true;
+      continue;
+    }
+    advance(lexer);
+    any = true;
+  }
+}
+
+/* A string literal this scanner reads, at the cursor. */
+static bool scan_literal(TSLexer *lexer, const bool *valid_symbols) {
+  int32_t c = lexer->lookahead;
+  if (c == 'r' && valid_symbols[RAW_STRING]) return scan_raw(lexer);
+  if (c == '"' && valid_symbols[ML_STRING]) return scan_multiline(lexer);
+  if (c == 'f' && valid_symbols[FML_START]) {
+    advance(lexer);
+    if (!three_quotes(lexer) || !rest_of_line_blank(lexer)) return false;
+    lexer->mark_end(lexer);
+    lexer->result_symbol = FML_START;
+    return true;
+  }
+  return false;
+}
+
 bool tree_sitter_eider_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   (void)payload;
   /* During error recovery every symbol is valid; let the internal lexer handle it. */
   if (valid_symbols[ERROR_SENTINEL]) return false;
+  if (valid_symbols[FML_CONTENT] || valid_symbols[FML_END]) return scan_fml(lexer, valid_symbols);
   bool stmt = valid_symbols[NEWLINE];
   bool item = valid_symbols[ITEM_NEWLINE];
-  if (!stmt && !item) return false;
+  bool lit = valid_symbols[RAW_STRING] || valid_symbols[ML_STRING] || valid_symbols[FML_START];
+  if (!stmt && !item && !lit) return false;
 
   while (lexer->lookahead == ' ' || lexer->lookahead == '\t' || lexer->lookahead == '\r' ||
          lexer->lookahead == '\f' || lexer->lookahead == '\v') {
     skip(lexer);
+  }
+  if (lit && lexer->lookahead != '\n') return scan_literal(lexer, valid_symbols);
+  if (!stmt && !item) {
+    while (lexer->lookahead == ' ' || lexer->lookahead == '\t' || lexer->lookahead == '\r' ||
+           lexer->lookahead == '\n' || lexer->lookahead == '\f' || lexer->lookahead == '\v') {
+      skip(lexer);
+    }
+    return scan_literal(lexer, valid_symbols);
   }
   /* A comment before the line break is lexed as an extra first; we are called again after it. */
   if (lexer->lookahead != '\n') return false;

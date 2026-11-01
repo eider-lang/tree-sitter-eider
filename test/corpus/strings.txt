@@ -35,3 +35,88 @@ fn f() {
               (integer_literal))
             (format_spec))
           (escape_sequence))))))
+
+============================================================
+Raw strings, with and without hashes (C8.28)
+============================================================
+
+fn f() {
+    let a = r"C:\new"
+    let b = r#"say "hi""#
+    let c = r"x" "y"
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (raw_string_literal))
+      (let_declaration
+        (identifier)
+        (raw_string_literal))
+      (let_declaration
+        (identifier)
+        (concatenated_string
+          (raw_string_literal)
+          (string_literal
+            (string_content)))))))
+
+============================================================
+Multi-line strings and f-strings (C8.28)
+============================================================
+
+fn f() {
+    let a = """
+        one "quoted"
+          two
+        """
+    let b = f"""
+        {x:>4} and {{
+        \
+        """
+    let c = """x"""
+    g("""
+    """.len())
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (multiline_string_literal))
+      (let_declaration
+        (identifier)
+        (f_string
+          (string_content)
+          (interpolation
+            (identifier)
+            (format_spec))
+          (string_content)
+          (brace_escape)
+          (string_content)
+          (escape_sequence)))
+      (let_declaration
+        (identifier)
+        (concatenated_string
+          (string_literal)
+          (string_literal
+            (string_content))
+          (string_literal)))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (arguments
+            (method_call_expression
+              (multiline_string_literal)
+              (field_identifier)
+              (arguments))))))))

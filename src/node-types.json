@@ -68,7 +68,15 @@
         "named": true
       },
       {
+        "type": "multiline_string_literal",
+        "named": true
+      },
+      {
         "type": "parenthesized_expression",
+        "named": true
+      },
+      {
+        "type": "raw_string_literal",
         "named": true
       },
       {
@@ -168,6 +176,10 @@
         "named": true
       },
       {
+        "type": "multiline_string_literal",
+        "named": true
+      },
+      {
         "type": "mut_pattern",
         "named": true
       },
@@ -177,6 +189,10 @@
       },
       {
         "type": "parenthesized_pattern",
+        "named": true
+      },
+      {
+        "type": "raw_string_literal",
         "named": true
       },
       {
@@ -678,6 +694,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "raw_string_literal",
+          "named": true
+        },
         {
           "type": "string_literal",
           "named": true
@@ -2937,8 +2957,16 @@
     "named": false
   },
   {
+    "type": "multiline_string_literal",
+    "named": true
+  },
+  {
     "type": "mut",
     "named": false
+  },
+  {
+    "type": "raw_string_literal",
+    "named": true
   },
   {
     "type": "return",
