@@ -5,7 +5,9 @@ always the toolchain's (eider-lang's `VERSION`, the language it parses), its PAT
 before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 `docs/site/tooling/releases.md`.
 
-## Unreleased
+## 0.3.0
+
+The grammar of Eider 0.3: everything the language gained since 0.2.
 
 - Attributes (eider-lang docs/compiler.md, "C8.40"): `attr name { key: T = default }` is an
   `attr_declaration` (`attr` stays a name elsewhere); `@name`, `@name(key = value, flag)` and
