@@ -72,3 +72,71 @@ fn f() {
             (match_arm
               (identifier)
               (integer_literal))))))))
+
+============================================================
+Guards, ranges and field patterns (C8.30)
+============================================================
+
+fn f(n: i32) -> i32 {
+    match n {
+        0..=9 | -5..=-1 => 1
+        k if k > 100 => 2
+        P { x, y: 0, .. } if x > 0 => x
+        a.Q { } => 0
+        _ => 3
+    }
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_identifier)))
+    (type_identifier)
+    (block
+      (expression_statement
+        (match_expression
+          (identifier)
+          (match_block
+            (match_arm
+              (range_pattern
+                (integer_literal)
+                (integer_literal))
+              (range_pattern
+                (negative_literal
+                  (integer_literal))
+                (negative_literal
+                  (integer_literal)))
+              (integer_literal))
+            (match_arm
+              (identifier)
+              (binary_expression
+                (identifier)
+                (integer_literal))
+              (integer_literal))
+            (match_arm
+              (record_pattern
+                (identifier)
+                (field_pattern
+                  (identifier))
+                (field_pattern
+                  (identifier)
+                  (integer_literal))
+                (rest_pattern))
+              (binary_expression
+                (identifier)
+                (integer_literal))
+              (identifier))
+            (match_arm
+              (record_pattern
+                (scoped_identifier
+                  (identifier)
+                  (identifier)))
+              (integer_literal))
+            (match_arm
+              (wildcard_pattern)
+              (integer_literal))))))))

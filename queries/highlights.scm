@@ -150,6 +150,18 @@
 
 (wildcard_pattern) @variable.builtin
 
+; docs/compiler.md, "C8.30"
+(record_pattern
+  name: (identifier) @type)
+
+(field_pattern
+  name: (identifier) @variable.member)
+
+(rest_pattern) @punctuation.special
+
+(range_pattern
+  "..=" @operator)
+
 ; ---- literals
 (integer_literal) @number
 

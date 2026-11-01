@@ -7,6 +7,11 @@ before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 
 ## Unreleased
 
+The pattern-matching finish (eider-lang issues #98 and #105, docs/compiler.md C8.30):
+`match_arm` has an optional `guard`; `range_pattern` (`0..=9`, fields `start` and `end`),
+`record_pattern` (`P { x, y: 0, .. }`, of `field_pattern`s and a `rest_pattern`). `locals.scm`
+defines the name of a `field_pattern` without a pattern. Highlights for all three.
+
 `defer` and `errdefer` (eider-lang issue #15, docs/compiler.md C8.29): `defer_statement`
 (`kind`: a `defer_keyword`, `body`: a statement). As in the compiler the words are words only
 at the start of a statement before a name or `{` (the external scanner decides), so

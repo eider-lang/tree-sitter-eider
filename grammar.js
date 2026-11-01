@@ -14,7 +14,7 @@
  * terminator, nor is one before a line starting with `.` (a method chain, parse.ei's
  * `at_chain_line`).
  *
- * Covers the syntax of docs/compiler.md through C8.29 (defer and errdefer; C8.28: string interpolation, raw and multi-line strings; C8.26: dotted imports; C8.25: bitwise operators, `()`, `let mut` and
+ * Covers the syntax of docs/compiler.md through C8.30 (patterns: guards, ranges, field patterns; C8.29: defer and errdefer; C8.28: string interpolation, raw and multi-line strings; C8.26: dotted imports; C8.25: bitwise operators, `()`, `let mut` and
  * `mut` patterns, `inout` in fn types and closures, string escapes, type aliases,
  * `for (k, v)`, `impl From[E] for T`, `while let`, labeled loops, method chains across lines).
  */
@@ -761,6 +761,7 @@ module.exports = grammar({
     match_arm: $ => seq(
       field('pattern', $._pattern),
       repeat(seq('|', field('pattern', $._pattern))),
+      optional(seq('if', field('guard', $._expression))),
       '=>',
       field('value', choice(
         $._expression,
@@ -784,8 +785,32 @@ module.exports = grammar({
       $.raw_string_literal,
       $.multiline_string_literal,
       $.variant_pattern,
+      $.range_pattern,
+      $.record_pattern,
       $.tuple_pattern,
       $.parenthesized_pattern,
+    ),
+
+    // PRange (docs/compiler.md, "C8.30"): inclusive, integer literals
+    range_pattern: $ => seq(
+      field('start', choice($.integer_literal, $.negative_literal)),
+      '..=',
+      field('end', choice($.integer_literal, $.negative_literal)),
+    ),
+
+    // PRecord: `P { x, y: pat, .. }`
+    record_pattern: $ => seq(
+      field('name', choice($.identifier, $.scoped_identifier)),
+      '{',
+      optional(seq($.field_pattern, repeat(seq(',', $.field_pattern)), optional(','))),
+      optional(alias('..', $.rest_pattern)),
+      '}',
+    ),
+
+    // PField: `x` binds the field, `x: pat` matches it
+    field_pattern: $ => seq(
+      field('name', $.identifier),
+      optional(seq(':', field('pattern', $._pattern))),
     ),
 
     // PName with the mutable flag (docs/compiler.md, "C8.6"): `mut x`
