@@ -12,18 +12,15 @@ before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 at the start of a statement before a name or `{` (the external scanner decides), so
 `let defer = 1` and `defer += 1` keep `defer` a name. Highlighted as `@keyword`.
 
-Raw and multi-line strings (eider-lang issue #13, docs/compiler.md C8.28):
-`raw_string_literal` (`r"..."`, `r#"..."#` with any number of `#`) and
-`multiline_string_literal` (`"""` at the end of a line ... a line starting with `"""`),
-read by the external scanner, which also reads the text of a multi-line f-string (`f"""`;
-`\` at the end of a line is an escape there). Both join adjacent literals and appear in
-patterns; highlighted as `@string`.
-
-f-strings (eider-lang issue #17, docs/compiler.md C8.28): `f_string`, `f"text {expr:spec}
-{{braces}}"`, with `string_content`, `escape_sequence`, `brace_escape` and `interpolation`
-(field `value`, an expression, and an optional `spec`, a `format_spec`) children. Highlights:
-`@string`, brace escapes as `@string.escape`, the interpolation braces as
-`@punctuation.special`, format specs as `@string.special`.
+String literals (eider-lang issues #17 and #13, decision U29, docs/compiler.md C8.28): every
+plain literal interpolates, so `string_literal` has `string_content`, `escape_sequence`,
+`brace_escape` (`{{`, `}}`) and `interpolation` (field `value`, an expression, and an optional
+`spec`, a `format_spec`) children, and so has `multiline_string_literal` (`"""` at the end of
+a line ... a line starting with `"""`). `raw_string_literal` (`r"..."`, `r#"..."#` with any
+number of `#`, `r"""`) never interpolates; both come from the external scanner, and raw ones
+join adjacent literals and appear in patterns. Highlights: `@string`, brace escapes as
+`@string.escape`, the interpolation braces as `@punctuation.special`, format specs as
+`@string.special`.
 
 ## 0.2.0
 

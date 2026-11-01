@@ -1,9 +1,9 @@
 ============================================================
-f-strings: text, holes, specs and brace escapes (C8.28)
+Interpolation: text, holes, specs and brace escapes (C8.28)
 ============================================================
 
 fn f() {
-    let s = f"n={n} [{p.x:>8}] {{}} {a + 1:#x}\t"
+    let s = "n={n} [{p.x:>8}] {{}} {a + 1:#x}\t"
 }
 
 ------------------------------------------------------------
@@ -15,7 +15,7 @@ fn f() {
     (block
       (let_declaration
         (identifier)
-        (f_string
+        (string_literal
           (string_content)
           (interpolation
             (identifier))
@@ -67,15 +67,15 @@ fn f() {
             (string_content)))))))
 
 ============================================================
-Multi-line strings and f-strings (C8.28)
+Multi-line strings, raw and interpolating (C8.28)
 ============================================================
 
 fn f() {
-    let a = """
-        one "quoted"
+    let a = r"""
+        one "quoted" {raw}
           two
         """
-    let b = f"""
+    let b = """
         {x:>4} and {{
         \
         """
@@ -93,10 +93,10 @@ fn f() {
     (block
       (let_declaration
         (identifier)
-        (multiline_string_literal))
+        (raw_string_literal))
       (let_declaration
         (identifier)
-        (f_string
+        (multiline_string_literal
           (string_content)
           (interpolation
             (identifier)

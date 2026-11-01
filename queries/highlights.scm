@@ -162,11 +162,10 @@
 
 (string_literal) @string
 
-; docs/compiler.md, "C8.28": raw, multi-line and f-strings
+; docs/compiler.md, "C8.28": raw and multi-line strings; `{...}` inside any string
 [
   (raw_string_literal)
   (multiline_string_literal)
-  (f_string)
 ] @string
 
 (escape_sequence) @string.escape
