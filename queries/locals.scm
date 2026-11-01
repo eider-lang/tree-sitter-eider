@@ -88,6 +88,11 @@
 (let_condition
   pattern: (identifier) @local.definition.var)
 
+; `P { x }` binds x (docs/compiler.md, "C8.30")
+(field_pattern
+  !pattern
+  name: (identifier) @local.definition.var)
+
 ; `mut x` in any pattern (docs/compiler.md, "C8.6")
 (mut_pattern
   name: (identifier) @local.definition.var)

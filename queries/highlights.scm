@@ -150,6 +150,18 @@
 
 (wildcard_pattern) @variable.builtin
 
+; docs/compiler.md, "C8.30"
+(record_pattern
+  name: (identifier) @type)
+
+(field_pattern
+  name: (identifier) @variable.member)
+
+(rest_pattern) @punctuation.special
+
+(range_pattern
+  "..=" @operator)
+
 ; ---- literals
 (integer_literal) @number
 
@@ -162,7 +174,21 @@
 
 (string_literal) @string
 
+; docs/compiler.md, "C8.28": raw and multi-line strings; `{...}` inside any string
+[
+  (raw_string_literal)
+  (multiline_string_literal)
+] @string
+
 (escape_sequence) @string.escape
+
+(brace_escape) @string.escape
+
+(interpolation
+  "{" @punctuation.special
+  "}" @punctuation.special)
+
+(format_spec) @string.special
 
 (import_declaration
   path: (string_literal) @string.special.path)
@@ -180,7 +206,7 @@
 ((line_comment) @comment.documentation
   (#lua-match? @comment.documentation "^///$"))
 
-; ---- attributes (eider-lang docs/compiler.md, "C8.30")
+; ---- attributes (eider-lang docs/compiler.md, "C8.40")
 (attribute
   "@" @attribute
   name: (identifier) @attribute)
@@ -194,7 +220,7 @@
 (attr_declaration
   name: (type_identifier) @attribute)
 
-; ---- comptime reflection ("C8.31")
+; ---- comptime reflection ("C8.41")
 (reflection
   kind: _ @function.builtin)
 
@@ -241,6 +267,9 @@
 ] @keyword.repeat
 
 "return" @keyword.return
+
+; docs/compiler.md, "C8.29"
+(defer_keyword) @keyword
 
 "assert" @keyword.debug
 

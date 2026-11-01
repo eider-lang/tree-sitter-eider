@@ -7,14 +7,33 @@ before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 
 ## Unreleased
 
-- Attributes (eider-lang docs/compiler.md, "C8.30"): `attr name { key: T = default }` is an
+- Attributes (eider-lang docs/compiler.md, "C8.40"): `attr name { key: T = default }` is an
   `attr_declaration` (`attr` stays a name elsewhere); `@name`, `@name(key = value, flag)` and
   `@alias.name(...)` are `attribute` nodes before items and record fields and inside a
   variant; highlighted as `@attribute`.
-- Comptime reflection (eider-lang docs/compiler.md, "C8.31"): `comptime for f in fields(T)`
+- Comptime reflection (eider-lang docs/compiler.md, "C8.41"): `comptime for f in fields(T)`
   (`comptime_for_statement`, also as a call's argument), `comptime if`
   (`comptime_if_expression`), `x.[f]` (`field_at_expression`), `attr[A](x)` and
   `has_attr[A](x)` (`attr_expression`).
+The pattern-matching finish (eider-lang issues #98 and #105, docs/compiler.md C8.30):
+`match_arm` has an optional `guard`; `range_pattern` (`0..=9`, fields `start` and `end`),
+`record_pattern` (`P { x, y: 0, .. }`, of `field_pattern`s and a `rest_pattern`). `locals.scm`
+defines the name of a `field_pattern` without a pattern. Highlights for all three.
+
+`defer` and `errdefer` (eider-lang issue #15, docs/compiler.md C8.29): `defer_statement`
+(`kind`: a `defer_keyword`, `body`: a statement). As in the compiler the words are words only
+at the start of a statement before a name or `{` (the external scanner decides), so
+`let defer = 1` and `defer += 1` keep `defer` a name. Highlighted as `@keyword`.
+
+String literals (eider-lang issues #17 and #13, decision U29, docs/compiler.md C8.28): every
+plain literal interpolates, so `string_literal` has `string_content`, `escape_sequence`,
+`brace_escape` (`{{`, `}}`) and `interpolation` (field `value`, an expression, and an optional
+`spec`, a `format_spec`) children, and so has `multiline_string_literal` (`"""` at the end of
+a line ... a line starting with `"""`). `raw_string_literal` (`r"..."`, `r#"..."#` with any
+number of `#`, `r"""`) never interpolates; both come from the external scanner, and raw ones
+join adjacent literals and appear in patterns. Highlights: `@string`, brace escapes as
+`@string.escape`, the interpolation braces as `@punctuation.special`, format specs as
+`@string.special`.
 
 ## 0.2.0
 

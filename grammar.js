@@ -14,15 +14,15 @@
  * terminator, nor is one before a line starting with `.` (a method chain, parse.ei's
  * `at_chain_line`).
  *
- * Attributes (docs/compiler.md, "C8.30"): `@name(key = value)` is an item of its own at the
+ * Attributes (docs/compiler.md, "C8.40"): `@name(key = value)` is an item of its own at the
  * top level and in a record body (it belongs to what follows; the compiler checks where it
  * may stand), and a variant's first child; `attr name { ... }` is an attr_declaration,
  * `attr` a contextual word.
  *
- * Comptime reflection ("C8.31"): comptime_for_statement (also as a call's argument),
+ * Comptime reflection ("C8.41"): comptime_for_statement (also as a call's argument),
  * comptime_if_expression, field_at_expression (`x.[f]`), attr_expression (`attr[A](x)`).
  *
- * Covers the syntax of docs/compiler.md through C8.26 (dotted imports; C8.25: bitwise operators, `()`, `let mut` and
+ * Covers the syntax of docs/compiler.md through C8.30 (patterns: guards, ranges, field patterns; C8.29: defer and errdefer; C8.28: string interpolation, raw and multi-line strings; C8.26: dotted imports; C8.25: bitwise operators, `()`, `let mut` and
  * `mut` patterns, `inout` in fn types and closures, string escapes, type aliases,
  * `for (k, v)`, `impl From[E] for T`, `while let`, labeled loops, method chains across lines).
  */
@@ -88,6 +88,14 @@ module.exports = grammar({
     $._newline,
     $._item_newline,
     $._error_sentinel,
+    // docs/compiler.md, "C8.28" (src/scanner.c): `r"..."`/`r#"..."#`/`r"""`, and the start,
+    // text and end of a `"""` string
+    $.raw_string_literal,
+    $._ml_start,
+    $._ml_content,
+    $._ml_end,
+    // `defer`/`errdefer` before a name or `{` (docs/compiler.md, "C8.29"): only then a word
+    $.defer_keyword,
   ],
 
   extras: $ => [
@@ -199,7 +207,7 @@ module.exports = grammar({
       field('type', $._type),
     ),
 
-    // Attr: `@json`, `@json(name = "id", skip)`, `@alias.name(...)` (docs/compiler.md, "C8.30")
+    // Attr: `@json`, `@json(name = "id", skip)`, `@alias.name(...)` (docs/compiler.md, "C8.40")
     attribute: $ => seq(
       '@',
       field('name', $.identifier),
@@ -496,6 +504,15 @@ module.exports = grammar({
       $.break_statement,
       $.continue_statement,
       $.assert_statement,
+      $.defer_statement,
+    ),
+
+    // SDefer (docs/compiler.md, "C8.29"): `defer stmt` / `errdefer stmt`. As in the compiler
+    // the words are words only at the start of a statement before a name or `{` (the external
+    // scanner's defer_keyword); everywhere else they are names.
+    defer_statement: $ => seq(
+      field('kind', $.defer_keyword),
+      field('body', $._statement),
     ),
 
     // SLet / SLetPat: `let`, `let mut` (docs/compiler.md, "C8.6") or the deprecated `var`.
@@ -550,7 +567,7 @@ module.exports = grammar({
       field('body', $.block),
     ),
 
-    // SForEach g=1 (docs/compiler.md, "C8.31"): `comptime for f in fields(T) { ... }`
+    // SForEach g=1 (docs/compiler.md, "C8.41"): `comptime for f in fields(T) { ... }`
     comptime_for_statement: $ => seq(
       'comptime',
       'for',
@@ -599,6 +616,8 @@ module.exports = grammar({
     _expression: $ => choice(
       $.integer_literal,
       $.string_literal,
+      $.raw_string_literal,
+      $.multiline_string_literal,
       $.concatenated_string,
       $.boolean_literal,
       $.identifier,
@@ -744,7 +763,34 @@ module.exports = grammar({
     unit_expression: _ => seq('(', ')'),
 
     // adjacent literals on one line are one literal (docs/compiler.md, "C8.17")
-    concatenated_string: $ => prec.right(seq($.string_literal, repeat1($.string_literal))),
+    concatenated_string: $ => prec.right(seq(
+      choice($.string_literal, $.raw_string_literal),
+      repeat1(choice($.string_literal, $.raw_string_literal)),
+    )),
+
+    // a `"""` string: the text between the delimiters, interpolating like any literal
+    multiline_string_literal: $ => seq(
+      $._ml_start,
+      repeat(choice(
+        alias($._ml_content, $.string_content),
+        $.escape_sequence,
+        $.brace_escape,
+        $.interpolation,
+      )),
+      $._ml_end,
+    ),
+
+    brace_escape: _ => token.immediate(choice('{{', '}}')),
+
+    // EHole (in EFmt; docs/compiler.md, "C8.28"): an expression and an optional format spec
+    interpolation: $ => seq(
+      token.immediate('{'),
+      field('value', $._expression),
+      optional(seq(':', field('spec', $.format_spec))),
+      '}',
+    ),
+
+    format_spec: _ => token.immediate(/[^}"\n]+/),
 
     // EUnsafe
     unsafe_block: $ => seq('unsafe', $.block),
@@ -810,6 +856,7 @@ module.exports = grammar({
     match_arm: $ => seq(
       field('pattern', $._pattern),
       repeat(seq('|', field('pattern', $._pattern))),
+      optional(seq('if', field('guard', $._expression))),
       '=>',
       field('value', choice(
         $._expression,
@@ -830,9 +877,35 @@ module.exports = grammar({
       $.negative_literal,
       $.boolean_literal,
       $.string_literal,
+      $.raw_string_literal,
+      $.multiline_string_literal,
       $.variant_pattern,
+      $.range_pattern,
+      $.record_pattern,
       $.tuple_pattern,
       $.parenthesized_pattern,
+    ),
+
+    // PRange (docs/compiler.md, "C8.30"): inclusive, integer literals
+    range_pattern: $ => seq(
+      field('start', choice($.integer_literal, $.negative_literal)),
+      '..=',
+      field('end', choice($.integer_literal, $.negative_literal)),
+    ),
+
+    // PRecord: `P { x, y: pat, .. }`
+    record_pattern: $ => seq(
+      field('name', choice($.identifier, $.scoped_identifier)),
+      '{',
+      optional(seq($.field_pattern, repeat(seq(',', $.field_pattern)), optional(','))),
+      optional(alias('..', $.rest_pattern)),
+      '}',
+    ),
+
+    // PField: `x` binds the field, `x: pat` matches it
+    field_pattern: $ => seq(
+      field('name', $.identifier),
+      optional(seq(':', field('pattern', $._pattern))),
     ),
 
     // PName with the mutable flag (docs/compiler.md, "C8.6"): `mut x`
@@ -877,11 +950,14 @@ module.exports = grammar({
     )),
 
     // EStr
+    // EStr, or EFmt when it interpolates: `"text {expr:spec} {{braces}}"`
     string_literal: $ => seq(
       '"',
       repeat(choice(
-        alias(token.immediate(prec(1, /[^"\\\n]+/)), $.string_content),
+        alias(token.immediate(prec(1, /[^"\\{}\n]+/)), $.string_content),
         $.escape_sequence,
+        $.brace_escape,
+        $.interpolation,
       )),
       token.immediate('"'),
     ),
@@ -889,6 +965,8 @@ module.exports = grammar({
     // docs/compiler.md, "C8.17": `\n \r \t \" \\`, `\x00`..`\x7f`, `\u{...}` (1 to 6 hex digits)
     escape_sequence: _ => token.immediate(choice(
       /\\[nrt"\\]/,
+      // in a `"""` string: a line joined to the next
+      /\\\r?\n/,
       /\\x[0-7][0-9a-fA-F]/,
       /\\u\{[0-9a-fA-F]{1,6}\}/,
     )),

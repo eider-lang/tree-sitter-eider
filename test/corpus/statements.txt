@@ -188,3 +188,55 @@ fn f() -> i32 {
             (return_statement))))
       (return_statement
         (identifier)))))
+
+============================================================
+Defer and errdefer (C8.29)
+============================================================
+
+fn f() -> Result[i32, str] {
+    defer close(h)
+    errdefer { undo() }
+    let mut defer = 1
+    defer += 1
+    defer(defer)
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (type_identifier)
+        (type_identifier)))
+    (block
+      (defer_statement
+        (defer_keyword)
+        (expression_statement
+          (call_expression
+            (identifier)
+            (arguments
+              (identifier)))))
+      (defer_statement
+        (defer_keyword)
+        (expression_statement
+          (block
+            (expression_statement
+              (call_expression
+                (identifier)
+                (arguments))))))
+      (let_declaration
+        (mutable_specifier)
+        (identifier)
+        (integer_literal))
+      (assignment_statement
+        (identifier)
+        (integer_literal))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (arguments
+            (identifier)))))))

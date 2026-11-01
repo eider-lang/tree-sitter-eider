@@ -35,10 +35,12 @@ readable versions of the AST kinds (`IFn` → `function_declaration`, `EMethod` 
   start with `.`, indexing, `?`, arrays, `[x; n]`, tuples, `()`,
   blocks, `unsafe { }`, lambdas (`|a, inout b: T| -> R body`, `|| body`), `if` / `else if` /
   `else`, `if let`, `match` with `|` alternatives and statement arms (`=> return x`).
-- **Patterns**: `_`, names, `mut x`, `a.b.C`, integers (also negative), strings, booleans,
+- **Patterns**: guards (`p if c`), ranges (`0..=9`), field patterns (`P { x, y: 0, .. }`), `_`, names, `mut x`, `a.b.C`, integers (also negative), strings, booleans,
   `Variant(p, ...)`, tuples, `()`.
 - **Lexical**: identifiers, decimal and hex integers with `_`, strings with `\n \r \t \" \\`,
-  `\x00`..`\x7f` and `\u{...}` (adjacent literals on one line are one string),
+  `\x00`..`\x7f` and `\u{...}` (adjacent literals on one line are one string), interpolation
+  `"{x:>8}"` in every plain literal, raw strings `r"..."`/`r#"..."#`/`r"""` and multi-line
+  `"""` strings (C8.28),
   `//` and (non-nesting) `/* */` comments. Eider's keywords (all but `null`) are reserved, so `let fn = 1`
   is an error, as in the compiler.
 
@@ -52,7 +54,7 @@ calls `skip_nl`. It also mirrors parse.ei's look-aheads past newlines: a line br
 `else`, `->` or `uses`, or between items by `{` or a variant's `|`, continues the construct,
 and so does a line that starts with `.` (a method chain; docs/compiler.md, "C8.25").
 
-The grammar follows eider-lang's docs/compiler.md through C8.26 (dotted imports). A syntax change there
+The grammar follows eider-lang's docs/compiler.md through C8.30 (patterns). A syntax change there
 updates this grammar in the same wave: eider-lang's `scripts/verify.sh` runs
 `scripts/check-eider-lang.sh` on its checkout (the "tools" leg, `scripts/check-tools.sh`).
 
