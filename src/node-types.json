@@ -238,6 +238,10 @@
         "named": true
       },
       {
+        "type": "defer_statement",
+        "named": true
+      },
+      {
         "type": "expression_statement",
         "named": true
       },
@@ -788,6 +792,32 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "defer_statement",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_statement",
+            "named": true
+          }
+        ]
+      },
+      "kind": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "defer_keyword",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -2866,6 +2896,10 @@
   {
     "type": "continue",
     "named": false
+  },
+  {
+    "type": "defer_keyword",
+    "named": true
   },
   {
     "type": "else",

@@ -14,7 +14,7 @@
  * terminator, nor is one before a line starting with `.` (a method chain, parse.ei's
  * `at_chain_line`).
  *
- * Covers the syntax of docs/compiler.md through C8.28 (f-strings, raw and multi-line strings; C8.26: dotted imports; C8.25: bitwise operators, `()`, `let mut` and
+ * Covers the syntax of docs/compiler.md through C8.29 (defer and errdefer; C8.28: f-strings, raw and multi-line strings; C8.26: dotted imports; C8.25: bitwise operators, `()`, `let mut` and
  * `mut` patterns, `inout` in fn types and closures, string escapes, type aliases,
  * `for (k, v)`, `impl From[E] for T`, `while let`, labeled loops, method chains across lines).
  */
@@ -87,6 +87,8 @@ module.exports = grammar({
     $._fml_start,
     $._fml_content,
     $._fml_end,
+    // `defer`/`errdefer` before a name or `{` (docs/compiler.md, "C8.29"): only then a word
+    $.defer_keyword,
   ],
 
   extras: $ => [
@@ -452,6 +454,15 @@ module.exports = grammar({
       $.break_statement,
       $.continue_statement,
       $.assert_statement,
+      $.defer_statement,
+    ),
+
+    // SDefer (docs/compiler.md, "C8.29"): `defer stmt` / `errdefer stmt`. As in the compiler
+    // the words are words only at the start of a statement before a name or `{` (the external
+    // scanner's defer_keyword); everywhere else they are names.
+    defer_statement: $ => seq(
+      field('kind', $.defer_keyword),
+      field('body', $._statement),
     ),
 
     // SLet / SLetPat: `let`, `let mut` (docs/compiler.md, "C8.6") or the deprecated `var`.

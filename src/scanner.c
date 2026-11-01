@@ -29,6 +29,9 @@
  * `f"""` string (which this scanner cuts at each `{`, `}` and `\`, for the grammar's
  * interpolations, brace escapes and escapes).
  *
+ * And `defer`/`errdefer` at the start of a statement are DEFER_KEYWORD only when a name or
+ * `{` follows them on the line (compiler/parse.ei's at_defer); otherwise they are names.
+ *
  * The scanner keeps no state.
  */
 
@@ -45,6 +48,7 @@ enum TokenType {
   FML_START,
   FML_CONTENT,
   FML_END,
+  DEFER_KEYWORD,
 };
 
 void *tree_sitter_eider_external_scanner_create(void) { return NULL; }
@@ -241,6 +245,23 @@ static bool scan_fml(TSLexer *lexer, const bool *valid_symbols) {
   }
 }
 
+/* `defer` or `errdefer` followed (after spaces) by a name or `{`. */
+static bool scan_defer(TSLexer *lexer) {
+  if (lexer->lookahead == 'e') {
+    if (!match_word(lexer, "errdefer")) return false;
+  } else if (!match_word(lexer, "defer")) {
+    return false;
+  }
+  lexer->mark_end(lexer);
+  while (is_hspace(lexer->lookahead)) advance(lexer);
+  int32_t c = lexer->lookahead;
+  if (c == '{' || c == '_' || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) {
+    lexer->result_symbol = DEFER_KEYWORD;
+    return true;
+  }
+  return false;
+}
+
 /* A string literal this scanner reads, at the cursor. */
 static bool scan_literal(TSLexer *lexer, const bool *valid_symbols) {
   int32_t c = lexer->lookahead;
@@ -264,18 +285,21 @@ bool tree_sitter_eider_external_scanner_scan(void *payload, TSLexer *lexer, cons
   bool stmt = valid_symbols[NEWLINE];
   bool item = valid_symbols[ITEM_NEWLINE];
   bool lit = valid_symbols[RAW_STRING] || valid_symbols[ML_STRING] || valid_symbols[FML_START];
-  if (!stmt && !item && !lit) return false;
+  bool dk = valid_symbols[DEFER_KEYWORD];
+  if (!stmt && !item && !lit && !dk) return false;
 
   while (lexer->lookahead == ' ' || lexer->lookahead == '\t' || lexer->lookahead == '\r' ||
          lexer->lookahead == '\f' || lexer->lookahead == '\v') {
     skip(lexer);
   }
+  if (dk && (lexer->lookahead == 'd' || lexer->lookahead == 'e')) return scan_defer(lexer);
   if (lit && lexer->lookahead != '\n') return scan_literal(lexer, valid_symbols);
   if (!stmt && !item) {
     while (lexer->lookahead == ' ' || lexer->lookahead == '\t' || lexer->lookahead == '\r' ||
            lexer->lookahead == '\n' || lexer->lookahead == '\f' || lexer->lookahead == '\v') {
       skip(lexer);
     }
+    if (dk && (lexer->lookahead == 'd' || lexer->lookahead == 'e')) return scan_defer(lexer);
     return scan_literal(lexer, valid_symbols);
   }
   /* A comment before the line break is lexed as an extra first; we are called again after it. */

@@ -7,6 +7,11 @@ before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 
 ## Unreleased
 
+`defer` and `errdefer` (eider-lang issue #15, docs/compiler.md C8.29): `defer_statement`
+(`kind`: a `defer_keyword`, `body`: a statement). As in the compiler the words are words only
+at the start of a statement before a name or `{` (the external scanner decides), so
+`let defer = 1` and `defer += 1` keep `defer` a name. Highlighted as `@keyword`.
+
 Raw and multi-line strings (eider-lang issue #13, docs/compiler.md C8.28):
 `raw_string_literal` (`r"..."`, `r#"..."#` with any number of `#`) and
 `multiline_string_literal` (`"""` at the end of a line ... a line starting with `"""`),

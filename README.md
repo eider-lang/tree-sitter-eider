@@ -53,7 +53,7 @@ calls `skip_nl`. It also mirrors parse.ei's look-aheads past newlines: a line br
 `else`, `->` or `uses`, or between items by `{` or a variant's `|`, continues the construct,
 and so does a line that starts with `.` (a method chain; docs/compiler.md, "C8.25").
 
-The grammar follows eider-lang's docs/compiler.md through C8.28 (string literals). A syntax change there
+The grammar follows eider-lang's docs/compiler.md through C8.29 (defer and errdefer). A syntax change there
 updates this grammar in the same wave: eider-lang's `scripts/verify.sh` runs
 `scripts/check-eider-lang.sh` on its checkout (the "tools" leg, `scripts/check-tools.sh`).
 

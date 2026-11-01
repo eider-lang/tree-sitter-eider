@@ -229,6 +229,9 @@
 
 "return" @keyword.return
 
+; docs/compiler.md, "C8.29"
+(defer_keyword) @keyword
+
 "assert" @keyword.debug
 
 [

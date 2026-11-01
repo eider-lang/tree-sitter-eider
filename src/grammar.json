@@ -2066,6 +2066,31 @@
         {
           "type": "SYMBOL",
           "name": "assert_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "defer_statement"
+        }
+      ]
+    },
+    "defer_statement": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "kind",
+          "content": {
+            "type": "SYMBOL",
+            "name": "defer_keyword"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "body",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_statement"
+          }
         }
       ]
     },
@@ -4759,6 +4784,10 @@
     {
       "type": "SYMBOL",
       "name": "_fml_end"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "defer_keyword"
     }
   ],
   "inline": [],
