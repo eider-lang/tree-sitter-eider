@@ -5,6 +5,16 @@ always the toolchain's (eider-lang's `VERSION`, the language it parses), its PAT
 before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 `docs/site/tooling/releases.md`.
 
+## 0.1.2
+
+`scripts/check-eider-lang.sh` without an argument checks the toolchain `eider` would use
+(eider-lang#133): `$EIDER_TOOLCHAIN` (a toolchain directory or an eider-lang checkout), else
+`eider toolchain show --json` (the installed release: its core/ and std/, and compiler/ in
+the releases that ship it), else exit 2, saying to install `eider`. It accepts an Eider
+toolchain as well as an eider-lang checkout (one with core/prelude.ei). `EIDER_LANG` and the
+`../eider-lang` default are gone; eider-lang's check-tools.sh passes its checkout as the
+argument, as before. No change to the grammar.
+
 ## 0.1.1
 
 Dotted imports (eider-lang issue #91, docs/compiler.md C8.26).

@@ -1,7 +1,14 @@
 #!/bin/sh
-# Parse every .ei file of an eider-lang checkout; fail on any ERROR or MISSING node.
+# Parse every .ei file of an eider-lang checkout or an Eider toolchain; fail on any ERROR or
+# MISSING node.
 #
-#   scripts/check-eider-lang.sh [EIDER_LANG_DIR]     (default: $EIDER_LANG, else ../eider-lang)
+#   scripts/check-eider-lang.sh [DIR]
+#
+# DIR is an eider-lang checkout or a toolchain directory. Without it, the toolchain `eider`
+# would use (eider-lang's docs/site/tooling/eider.md): $EIDER_TOOLCHAIN, else `eider toolchain
+# show --json` (the installed toolchain for this grammar's series, else eider's default: its
+# core/ and std/, and compiler/ in the releases that ship it); else exit 2, saying to install
+# eider.
 #
 # This is the guard that keeps the grammar in step with the language: eider-lang's
 # scripts/check-tools.sh (a leg of its scripts/verify.sh) runs it on that checkout, so a
@@ -26,11 +33,24 @@
 # missing. VERBOSE=1 lists the skipped files.
 set -u
 here=$(cd "$(dirname "$0")/.." && pwd)
-eider=$(cd "${1:-${EIDER_LANG:-$here/../eider-lang}}" 2>/dev/null && pwd -P) || {
-  echo "check-eider-lang: no eider-lang checkout at ${1:-${EIDER_LANG:-$here/../eider-lang}}" >&2
+dir=${1:-${EIDER_TOOLCHAIN:-}}
+if [ -z "$dir" ]; then
+  command -v eider >/dev/null 2>&1 || {
+    echo "check-eider-lang: no directory given, no EIDER_TOOLCHAIN and no \`eider\` on the PATH: install eider (gh release download --repo klxdev/eider-lang --pattern install.sh && sh install.sh --toolchain), or pass an eider-lang checkout" >&2
+    exit 2
+  }
+  shown=$(cd "$here" && eider toolchain show --json 2>/dev/null)
+  dir=$(printf '%s\n' "$shown" | sed -n 's/^{.*"path":"\([^"]*\)".*/\1/p')
+  [ -n "$dir" ] || {
+    echo "check-eider-lang: eider found no toolchain: $(printf '%s\n' "$shown" | sed -n 's/^{"error":"\(.*\)"}$/\1/p' | sed 's/\\"/"/g')" >&2
+    exit 2
+  }
+fi
+eider=$(cd "$dir" 2>/dev/null && pwd -P) || {
+  echo "check-eider-lang: no directory $dir" >&2
   exit 2
 }
-[ -f "$eider/compiler/parse.ei" ] || { echo "check-eider-lang: $eider is not an eider-lang checkout (no compiler/parse.ei)" >&2; exit 2; }
+[ -f "$eider/core/prelude.ei" ] || { echo "check-eider-lang: $eider is neither an eider-lang checkout nor an Eider toolchain (no core/prelude.ei)" >&2; exit 2; }
 
 if command -v tree-sitter >/dev/null 2>&1 && tree-sitter --version >/dev/null 2>&1; then
   ts=tree-sitter

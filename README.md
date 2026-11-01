@@ -81,14 +81,18 @@ npx tree-sitter generate     # grammar.js -> src/parser.c (committed)
 npx tree-sitter test         # test/corpus/*.txt
 npx tree-sitter parse FILE.ei
 npx tree-sitter highlight -p . FILE.ei
-scripts/check-eider-lang.sh [path/to/eider-lang]
+scripts/check-eider-lang.sh [path/to/eider-lang or toolchain]
 scripts/check-repo.sh [path/to/eider-lang]
 ```
 
 Without `npm install`, `npx tree-sitter-cli@0.27.1 <command>` does the same.
 
-`scripts/check-eider-lang.sh` parses every `.ei` file of an eider-lang checkout (default
-`$EIDER_LANG`, else `../eider-lang`) and exits 1 on any `ERROR` or `MISSING` node. It needs no
+`scripts/check-eider-lang.sh` parses every `.ei` file of an eider-lang checkout or an Eider
+toolchain and exits 1 on any `ERROR` or `MISSING` node. Without an argument it takes the
+toolchain [`eider`](https://github.com/klxdev/eider-lang/blob/main/docs/site/tooling/eider.md)
+would use: `$EIDER_TOOLCHAIN` (a toolchain or a checkout), else `eider toolchain show` (the
+installed release: its `core/` and `std/`, and `compiler/` in the releases that ship it);
+with neither it exits 2 and says to install `eider` (eider-lang's `install.sh`). It needs no
 compiler: the files meant not to parse are skipped by eider-lang's naming conventions
 (`compiler/tests/{lex,parse,lex_ok}/`, a first line `// expect: E0001|E0302|E0402`,
 `bad_parse.ei`, and `compiler/tests/check/multi` programs whose recorded diagnostics have
