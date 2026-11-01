@@ -180,10 +180,25 @@
 ((line_comment) @comment.documentation
   (#lua-match? @comment.documentation "^///$"))
 
+; ---- attributes (eider-lang docs/compiler.md, "C8.28")
+(attribute
+  "@" @attribute
+  name: (identifier) @attribute)
+
+(attribute
+  member: (identifier) @attribute)
+
+(attribute_argument
+  key: (field_identifier) @variable.parameter)
+
+(attr_declaration
+  name: (type_identifier) @attribute)
+
 ; ---- keywords
 [
   "const"
   "let"
+  "attr"
   "type"
   "trait"
   "impl"

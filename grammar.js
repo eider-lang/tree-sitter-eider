@@ -14,6 +14,11 @@
  * terminator, nor is one before a line starting with `.` (a method chain, parse.ei's
  * `at_chain_line`).
  *
+ * Attributes (docs/compiler.md, "C8.28"): `@name(key = value)` is an item of its own at the
+ * top level and in a record body (it belongs to what follows; the compiler checks where it
+ * may stand), and a variant's first child; `attr name { ... }` is an attr_declaration,
+ * `attr` a contextual word.
+ *
  * Covers the syntax of docs/compiler.md through C8.26 (dotted imports; C8.25: bitwise operators, `()`, `let mut` and
  * `mut` patterns, `inout` in fn types and closures, string escapes, type aliases,
  * `for (k, v)`, `impl From[E] for T`, `while let`, labeled loops, method chains across lines).
@@ -119,6 +124,8 @@ module.exports = grammar({
       $.import_declaration,
       $.type_declaration,
       $.type_alias_declaration,
+      $.attr_declaration,
+      $.attribute,
       $.function_declaration,
       $.function_signature,
       $.const_declaration,
@@ -188,12 +195,50 @@ module.exports = grammar({
       field('type', $._type),
     ),
 
-    // fields are separated by `,` or a newline
-    record_body: $ => seq(
+    // Attr: `@json`, `@json(name = "id", skip)`, `@alias.name(...)` (docs/compiler.md, "C8.28")
+    attribute: $ => seq(
+      '@',
+      field('name', $.identifier),
+      optional(seq('.', field('member', $.identifier))),
+      optional(field('arguments', $.attribute_arguments)),
+    ),
+
+    attribute_arguments: $ => seq('(', commaSep($.attribute_argument), ')'),
+
+    // AttrArg: `key = value`, or a bare `key` (true)
+    attribute_argument: $ => seq(
+      field('key', fieldId($)),
+      optional(seq('=', field('value', $._expression))),
+    ),
+
+    // IType h=1: `attr json { name: str = "", skip: bool = false }`
+    attr_declaration: $ => seq(
+      optional($.visibility_modifier),
+      'attr',
+      field('name', typeId($)),
+      field('body', $.attr_body),
+    ),
+
+    attr_body: $ => seq(
       '{',
       repeat($._newline),
-      repeat(seq($.field_declaration, repeat1(choice(',', $._newline)))),
-      optional($.field_declaration),
+      repeat(seq($.attr_key, repeat1(choice(',', $._newline)))),
+      optional($.attr_key),
+      '}',
+    ),
+
+    attr_key: $ => seq(
+      field('name', fieldId($)),
+      ':',
+      field('type', $._type),
+      optional(seq('=', field('default', $._expression))),
+    ),
+
+    // fields are separated by `,` or a newline
+    // (attributes before a field, on its line or the ones before)
+    record_body: $ => seq(
+      '{',
+      repeat(choice($._newline, ',', $.attribute, $.field_declaration)),
       '}',
     ),
 
@@ -208,6 +253,7 @@ module.exports = grammar({
 
     // Variant
     variant: $ => seq(
+      repeat($.attribute),
       field('name', $.identifier),
       optional(field('fields', $.variant_fields)),
     ),

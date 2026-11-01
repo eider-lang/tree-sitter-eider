@@ -1,0 +1,135 @@
+============================================================
+Attribute declaration
+============================================================
+
+pub attr json { name: str = "", skip: bool = false }
+attr route {
+    path: str,
+    weight: i32 = -1
+}
+
+------------------------------------------------------------
+
+(source_file
+  (attr_declaration
+    (visibility_modifier)
+    name: (type_identifier)
+    body: (attr_body
+      (attr_key
+        name: (field_identifier)
+        type: (type_identifier)
+        default: (string_literal))
+      (attr_key
+        name: (field_identifier)
+        type: (type_identifier)
+        default: (boolean_literal))))
+  (attr_declaration
+    name: (type_identifier)
+    body: (attr_body
+      (attr_key
+        name: (field_identifier)
+        type: (type_identifier))
+      (attr_key
+        name: (field_identifier)
+        type: (type_identifier)
+        default: (unary_expression
+          operand: (integer_literal))))))
+
+============================================================
+Attributes on items, fields and variants
+============================================================
+
+@json(name = "pt", skip)
+@m.note
+type Point = {
+    @json(name = "X") x: i32,
+    @json(skip)
+    y: i32,
+}
+
+type Shape =
+    | @json(name = "circle") Circle(r: i64)
+    | Empty
+
+@inline fn f() {}
+
+------------------------------------------------------------
+
+(source_file
+  (attribute
+    name: (identifier)
+    arguments: (attribute_arguments
+      (attribute_argument
+        key: (field_identifier)
+        value: (string_literal
+          (string_content)))
+      (attribute_argument
+        key: (field_identifier))))
+  (attribute
+    name: (identifier)
+    member: (identifier))
+  (type_declaration
+    name: (type_identifier)
+    body: (record_body
+      (attribute
+        name: (identifier)
+        arguments: (attribute_arguments
+          (attribute_argument
+            key: (field_identifier)
+            value: (string_literal
+              (string_content)))))
+      (field_declaration
+        name: (field_identifier)
+        type: (type_identifier))
+      (attribute
+        name: (identifier)
+        arguments: (attribute_arguments
+          (attribute_argument
+            key: (field_identifier))))
+      (field_declaration
+        name: (field_identifier)
+        type: (type_identifier))))
+  (type_declaration
+    name: (type_identifier)
+    body: (variant_list
+      (variant
+        (attribute
+          name: (identifier)
+          arguments: (attribute_arguments
+            (attribute_argument
+              key: (field_identifier)
+              value: (string_literal
+                (string_content)))))
+        name: (identifier)
+        fields: (variant_fields
+          (variant_field
+            name: (field_identifier)
+            type: (type_identifier))))
+      (variant
+        name: (identifier))))
+  (attribute
+    name: (identifier))
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters)
+    body: (block)))
+
+============================================================
+attr is still a name
+============================================================
+
+fn attr(x: i32) -> i32 { x }
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_identifier)))
+    return_type: (type_identifier)
+    body: (block
+      (expression_statement
+        (identifier)))))

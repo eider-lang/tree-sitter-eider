@@ -5,6 +5,13 @@ always the toolchain's (eider-lang's `VERSION`, the language it parses), its PAT
 before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 `docs/site/tooling/releases.md`.
 
+## Unreleased
+
+- Attributes (eider-lang docs/compiler.md, "C8.28"): `attr name { key: T = default }` is an
+  `attr_declaration` (`attr` stays a name elsewhere); `@name`, `@name(key = value, flag)` and
+  `@alias.name(...)` are `attribute` nodes before items and record fields and inside a
+  variant; highlighted as `@attribute`.
+
 ## 0.2.0
 
 For Eider 0.2 (`eider = "0.2"`): eider-lang's 0.2 builds programs only through LLVM (clang
