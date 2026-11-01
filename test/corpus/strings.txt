@@ -1,0 +1,37 @@
+============================================================
+f-strings: text, holes, specs and brace escapes (C8.28)
+============================================================
+
+fn f() {
+    let s = f"n={n} [{p.x:>8}] {{}} {a + 1:#x}\t"
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (f_string
+          (string_content)
+          (interpolation
+            (identifier))
+          (string_content)
+          (interpolation
+            (field_expression
+              (identifier)
+              (field_identifier))
+            (format_spec))
+          (string_content)
+          (brace_escape)
+          (brace_escape)
+          (string_content)
+          (interpolation
+            (binary_expression
+              (identifier)
+              (integer_literal))
+            (format_spec))
+          (escape_sequence))))))

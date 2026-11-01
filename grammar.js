@@ -14,7 +14,7 @@
  * terminator, nor is one before a line starting with `.` (a method chain, parse.ei's
  * `at_chain_line`).
  *
- * Covers the syntax of docs/compiler.md through C8.26 (dotted imports; C8.25: bitwise operators, `()`, `let mut` and
+ * Covers the syntax of docs/compiler.md through C8.28 (f-strings; C8.26: dotted imports; C8.25: bitwise operators, `()`, `let mut` and
  * `mut` patterns, `inout` in fn types and closures, string escapes, type aliases,
  * `for (k, v)`, `impl From[E] for T`, `while let`, labeled loops, method chains across lines).
  */
@@ -531,6 +531,7 @@ module.exports = grammar({
       $.integer_literal,
       $.string_literal,
       $.concatenated_string,
+      $.f_string,
       $.boolean_literal,
       $.identifier,
       $.self,
@@ -653,6 +654,30 @@ module.exports = grammar({
 
     // adjacent literals on one line are one literal (docs/compiler.md, "C8.17")
     concatenated_string: $ => prec.right(seq($.string_literal, repeat1($.string_literal))),
+
+    // EFmt (docs/compiler.md, "C8.28"): `f"text {expr:spec} {{braces}}"`
+    f_string: $ => seq(
+      'f"',
+      repeat(choice(
+        alias(token.immediate(prec(1, /[^"\\{}\n]+/)), $.string_content),
+        $.escape_sequence,
+        $.brace_escape,
+        $.interpolation,
+      )),
+      token.immediate('"'),
+    ),
+
+    brace_escape: _ => token.immediate(choice('{{', '}}')),
+
+    // EHole: an expression and an optional format spec
+    interpolation: $ => seq(
+      token.immediate('{'),
+      field('value', $._expression),
+      optional(seq(':', field('spec', $.format_spec))),
+      '}',
+    ),
+
+    format_spec: _ => token.immediate(/[^}"\n]+/),
 
     // EUnsafe
     unsafe_block: $ => seq('unsafe', $.block),

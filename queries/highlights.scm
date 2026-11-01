@@ -162,7 +162,18 @@
 
 (string_literal) @string
 
+; docs/compiler.md, "C8.28": f-strings
+(f_string) @string
+
 (escape_sequence) @string.escape
+
+(brace_escape) @string.escape
+
+(interpolation
+  "{" @punctuation.special
+  "}" @punctuation.special)
+
+(format_spec) @string.special
 
 (import_declaration
   path: (string_literal) @string.special.path)

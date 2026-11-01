@@ -38,7 +38,8 @@ readable versions of the AST kinds (`IFn` → `function_declaration`, `EMethod` 
 - **Patterns**: `_`, names, `mut x`, `a.b.C`, integers (also negative), strings, booleans,
   `Variant(p, ...)`, tuples, `()`.
 - **Lexical**: identifiers, decimal and hex integers with `_`, strings with `\n \r \t \" \\`,
-  `\x00`..`\x7f` and `\u{...}` (adjacent literals on one line are one string),
+  `\x00`..`\x7f` and `\u{...}` (adjacent literals on one line are one string), f-strings
+  `f"{x:>8}"` (C8.28),
   `//` and (non-nesting) `/* */` comments. Eider's keywords (all but `null`) are reserved, so `let fn = 1`
   is an error, as in the compiler.
 
@@ -52,7 +53,7 @@ calls `skip_nl`. It also mirrors parse.ei's look-aheads past newlines: a line br
 `else`, `->` or `uses`, or between items by `{` or a variant's `|`, continues the construct,
 and so does a line that starts with `.` (a method chain; docs/compiler.md, "C8.25").
 
-The grammar follows eider-lang's docs/compiler.md through C8.26 (dotted imports). A syntax change there
+The grammar follows eider-lang's docs/compiler.md through C8.28 (string literals). A syntax change there
 updates this grammar in the same wave: eider-lang's `scripts/verify.sh` runs
 `scripts/check-eider-lang.sh` on its checkout (the "tools" leg, `scripts/check-tools.sh`).
 
