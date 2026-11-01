@@ -7,10 +7,14 @@ before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 
 ## Unreleased
 
-- Attributes (eider-lang docs/compiler.md, "C8.28"): `attr name { key: T = default }` is an
+- Attributes (eider-lang docs/compiler.md, "C8.30"): `attr name { key: T = default }` is an
   `attr_declaration` (`attr` stays a name elsewhere); `@name`, `@name(key = value, flag)` and
   `@alias.name(...)` are `attribute` nodes before items and record fields and inside a
   variant; highlighted as `@attribute`.
+- Comptime reflection (eider-lang docs/compiler.md, "C8.31"): `comptime for f in fields(T)`
+  (`comptime_for_statement`, also as a call's argument), `comptime if`
+  (`comptime_if_expression`), `x.[f]` (`field_at_expression`), `attr[A](x)` and
+  `has_attr[A](x)` (`attr_expression`).
 
 ## 0.2.0
 

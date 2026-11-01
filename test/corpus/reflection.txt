@@ -1,0 +1,101 @@
+============================================================
+Comptime reflection
+============================================================
+
+fn enc[T](x: T, inout out: String) {
+    comptime for f in fields(T) {
+        comptime if attr[json](f).skip && !has_attr[json](T) {
+            continue
+        } else {
+            x.[f].enc(inout out)
+        }
+    }
+    comptime for v in variants(T) {
+        if v.matches(x) { out.push_str(v.name) }
+    }
+    let r = T(comptime for f in fields(T) { dflt() })
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier)))
+    (parameters
+      (parameter
+        (identifier)
+        (type_identifier))
+      (parameter
+        (inout_modifier)
+        (identifier)
+        (type_identifier)))
+    (block
+      (comptime_for_statement
+        (identifier)
+        (reflection
+          (type_identifier))
+        (block
+          (expression_statement
+            (comptime_if_expression
+              (if_expression
+                (binary_expression
+                  (field_expression
+                    (attr_expression
+                      (type_identifier)
+                      (type_identifier))
+                    (field_identifier))
+                  (unary_expression
+                    (attr_expression
+                      (type_identifier)
+                      (type_identifier))))
+                (block
+                  (continue_statement))
+                (else_clause
+                  (block
+                    (expression_statement
+                      (method_call_expression
+                        (field_at_expression
+                          (identifier)
+                          (identifier))
+                        (field_identifier)
+                        (arguments
+                          (inout_argument
+                            (identifier))))))))))))
+      (comptime_for_statement
+        (identifier)
+        (reflection
+          (type_identifier))
+        (block
+          (expression_statement
+            (if_expression
+              (method_call_expression
+                (identifier)
+                (field_identifier)
+                (arguments
+                  (identifier)))
+              (block
+                (expression_statement
+                  (method_call_expression
+                    (identifier)
+                    (field_identifier)
+                    (arguments
+                      (field_expression
+                        (identifier)
+                        (field_identifier))))))))))
+      (let_declaration
+        (identifier)
+        (call_expression
+          (identifier)
+          (arguments
+            (comptime_for_statement
+              (identifier)
+              (reflection
+                (type_identifier))
+              (block
+                (expression_statement
+                  (call_expression
+                    (identifier)
+                    (arguments)))))))))))

@@ -14,10 +14,13 @@
  * terminator, nor is one before a line starting with `.` (a method chain, parse.ei's
  * `at_chain_line`).
  *
- * Attributes (docs/compiler.md, "C8.28"): `@name(key = value)` is an item of its own at the
+ * Attributes (docs/compiler.md, "C8.30"): `@name(key = value)` is an item of its own at the
  * top level and in a record body (it belongs to what follows; the compiler checks where it
  * may stand), and a variant's first child; `attr name { ... }` is an attr_declaration,
  * `attr` a contextual word.
+ *
+ * Comptime reflection ("C8.31"): comptime_for_statement (also as a call's argument),
+ * comptime_if_expression, field_at_expression (`x.[f]`), attr_expression (`attr[A](x)`).
  *
  * Covers the syntax of docs/compiler.md through C8.26 (dotted imports; C8.25: bitwise operators, `()`, `let mut` and
  * `mut` patterns, `inout` in fn types and closures, string escapes, type aliases,
@@ -110,6 +113,7 @@ module.exports = grammar({
   // `import std.` then `{` (a group) or a segment: decided by the token after the `.`
   conflicts: $ => [
     [$.module_path],
+    [$.comptime_modifier, $.comptime_if_expression],
   ],
 
   rules: {
@@ -195,7 +199,7 @@ module.exports = grammar({
       field('type', $._type),
     ),
 
-    // Attr: `@json`, `@json(name = "id", skip)`, `@alias.name(...)` (docs/compiler.md, "C8.28")
+    // Attr: `@json`, `@json(name = "id", skip)`, `@alias.name(...)` (docs/compiler.md, "C8.30")
     attribute: $ => seq(
       '@',
       field('name', $.identifier),
@@ -486,6 +490,7 @@ module.exports = grammar({
       $.expression_statement,
       $.while_statement,
       $.for_statement,
+      $.comptime_for_statement,
       $.labeled_statement,
       $.return_statement,
       $.break_statement,
@@ -545,6 +550,24 @@ module.exports = grammar({
       field('body', $.block),
     ),
 
+    // SForEach g=1 (docs/compiler.md, "C8.31"): `comptime for f in fields(T) { ... }`
+    comptime_for_statement: $ => seq(
+      'comptime',
+      'for',
+      field('variable', $.identifier),
+      'in',
+      field('iterable', $.reflection),
+      field('body', $.block),
+    ),
+
+    // EReflect: `fields(T)`, `variants(T)` (T a type, or a `comptime for` variable)
+    reflection: $ => seq(
+      field('kind', choice('fields', 'variants')),
+      '(',
+      field('target', $._type),
+      ')',
+    ),
+
     range: $ => prec(PREC.range, seq(
       field('start', $._expression),
       '..',
@@ -597,6 +620,9 @@ module.exports = grammar({
       $.block,
       $.lambda_expression,
       $.if_expression,
+      $.comptime_if_expression,
+      $.field_at_expression,
+      $.attr_expression,
       $.match_expression,
     ),
 
@@ -655,6 +681,26 @@ module.exports = grammar({
       field('field', choice(fieldId($), $.integer_literal)),
     )),
 
+    // EFieldAt: `x.[f]`, the field a `comptime for` variable names
+    field_at_expression: $ => prec(PREC.postfix, seq(
+      field('value', $._expression),
+      '.',
+      '[',
+      field('field', $.identifier),
+      ']',
+    )),
+
+    // EReflect: `attr[A](x)`, `has_attr[A](x)`
+    attr_expression: $ => prec(PREC.postfix + 1, seq(
+      field('kind', choice('attr', 'has_attr')),
+      '[',
+      field('attribute', $._type),
+      ']',
+      '(',
+      field('target', $._type),
+      ')',
+    )),
+
     // EIndex
     index_expression: $ => prec(PREC.postfix, seq(
       field('value', $._expression),
@@ -666,7 +712,7 @@ module.exports = grammar({
     // ETry
     try_expression: $ => prec(PREC.postfix, seq($._expression, '?')),
 
-    arguments: $ => seq('(', commaSep(choice($._expression, $.inout_argument)), ')'),
+    arguments: $ => seq('(', commaSep(choice($._expression, $.inout_argument, $.comptime_for_statement)), ')'),
 
     // EArg with the inout flag
     inout_argument: $ => seq('inout', $._expression),
@@ -729,6 +775,9 @@ module.exports = grammar({
       field('consequence', $.block),
       optional(field('alternative', $.else_clause)),
     ),
+
+    // EIf d=1: only the branch its condition selects is checked
+    comptime_if_expression: $ => seq('comptime', $.if_expression),
 
     let_condition: $ => seq(
       'let',

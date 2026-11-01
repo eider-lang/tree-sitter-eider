@@ -180,7 +180,7 @@
 ((line_comment) @comment.documentation
   (#lua-match? @comment.documentation "^///$"))
 
-; ---- attributes (eider-lang docs/compiler.md, "C8.28")
+; ---- attributes (eider-lang docs/compiler.md, "C8.30")
 (attribute
   "@" @attribute
   name: (identifier) @attribute)
@@ -193,6 +193,19 @@
 
 (attr_declaration
   name: (type_identifier) @attribute)
+
+; ---- comptime reflection ("C8.31")
+(reflection
+  kind: _ @function.builtin)
+
+(attr_expression
+  kind: _ @function.builtin)
+
+(comptime_for_statement
+  "comptime" @keyword.modifier)
+
+(comptime_if_expression
+  "comptime" @keyword.modifier)
 
 ; ---- keywords
 [
