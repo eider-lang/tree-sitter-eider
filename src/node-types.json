@@ -312,6 +312,10 @@
         "named": true
       },
       {
+        "type": "dyn_type",
+        "named": true
+      },
+      {
         "type": "function_type",
         "named": true
       },
@@ -1151,6 +1155,26 @@
     }
   },
   {
+    "type": "dyn_type",
+    "named": true,
+    "fields": {
+      "trait": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "scoped_type_identifier",
+            "named": true
+          },
+          {
+            "type": "type_identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "else_clause",
     "named": true,
     "fields": {},
@@ -1409,6 +1433,10 @@
             "named": true
           },
           {
+            "type": "dyn_type",
+            "named": true
+          },
+          {
             "type": "function_type",
             "named": true
           },
@@ -1519,6 +1547,10 @@
         "types": [
           {
             "type": "array_type",
+            "named": true
+          },
+          {
+            "type": "dyn_type",
             "named": true
           },
           {
@@ -3541,6 +3573,10 @@
   {
     "type": "defer_keyword",
     "named": true
+  },
+  {
+    "type": "dyn",
+    "named": false
   },
   {
     "type": "else",

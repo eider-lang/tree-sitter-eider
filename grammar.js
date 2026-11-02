@@ -24,6 +24,8 @@
  *
  * Associated types (C8.45): associated_type in trait and impl bodies; `T.Item` is a scoped_type_identifier.
  *
+ * Trait objects (C8.47): dyn_type (`dyn Trait`).
+ *
  * Capability polymorphism (C8.46): function_type_uses (`fn() uses io + E`), `uses E` type parameters.
  *
  * Covers the syntax of docs/compiler.md through C8.30 (patterns: guards, ranges, field patterns; C8.29: defer and errdefer; C8.28: string interpolation, raw and multi-line strings; C8.26: dotted imports; C8.25: bitwise operators, `()`, `let mut` and
@@ -337,6 +339,7 @@ module.exports = grammar({
       $.tuple_type,
       $.unit_type,
       alias($._function_type_plain, $.function_type),
+      $.dyn_type,
       $.parenthesized_type,
     ),
 
@@ -448,7 +451,14 @@ module.exports = grammar({
       $.tuple_type,
       $.unit_type,
       $.function_type,
+      $.dyn_type,
       $.parenthesized_type,
+    ),
+
+    // `dyn Trait` (docs/compiler.md, "C8.47"): `dyn` is a word only before a trait name
+    dyn_type: $ => seq(
+      'dyn',
+      field('trait', choice(typeId($), $.scoped_type_identifier)),
     ),
 
     // TName with a qualifier (`alias.Name`, or `std.bytes.Buf` through a package namespace,

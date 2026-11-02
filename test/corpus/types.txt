@@ -167,3 +167,46 @@ fn make() -> fn() -> i32 uses io {}
       (capability
         (identifier)))
     (block)))
+
+============================================================
+A dyn type (C8.47)
+============================================================
+
+type Scene = { shapes: List[dyn Shape], star: dyn geo.Shape }
+fn f(d: dyn Shape, dyn: i32) -> dyn Shape { let dyn = 1 }
+
+------------------------------------------------------------
+
+(source_file
+  (type_declaration
+    (type_identifier)
+    (record_body
+      (field_declaration
+        (field_identifier)
+        (generic_type
+          (type_identifier)
+          (type_arguments
+            (dyn_type
+              (type_identifier)))))
+      (field_declaration
+        (field_identifier)
+        (dyn_type
+          (scoped_type_identifier
+            (identifier)
+            (type_identifier))))))
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (dyn_type
+          (type_identifier)))
+      (parameter
+        (identifier)
+        (type_identifier)))
+    (dyn_type
+      (type_identifier))
+    (block
+      (let_declaration
+        (identifier)
+        (integer_literal)))))

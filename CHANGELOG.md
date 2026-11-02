@@ -25,6 +25,9 @@ optional `capabilities` field, a `function_type_uses` (`fn() -> T uses io + E`, 
 with `+`); a `type_parameter` may start with `uses` (`[T, uses E]`). A `uses` after a fn type
 in a declaration's result type belongs to the declaration, as in the compiler.
 
+Trait objects (eider-lang issue #18, docs/compiler.md C8.47): `dyn_type` (`dyn Trait`, field
+`trait`); `dyn` stays a name everywhere else. Highlighted as `@keyword`.
+
 The pattern-matching finish (eider-lang issues #98 and #105, docs/compiler.md C8.30):
 `match_arm` has an optional `guard`; `range_pattern` (`0..=9`, fields `start` and `end`),
 `record_pattern` (`P { x, y: 0, .. }`, of `field_pattern`s and a `rest_pattern`). `locals.scm`

@@ -298,6 +298,9 @@
   "inout"
 ] @keyword.modifier
 
+(dyn_type
+  "dyn" @keyword)
+
 ; ---- operators and punctuation
 [
   "+"
