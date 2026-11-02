@@ -20,7 +20,7 @@
  * `attr` a contextual word.
  *
  * Comptime reflection ("C8.41"): comptime_for_statement (also as a call's argument),
- * comptime_if_expression, field_at_expression (`x.[f]`), attr_expression (`attr[A](x)`).
+ * comptime_if_expression, field_at_expression (`x.[f]`), attr_expression (`attr[A](x)`), is_enum_expression (`is_enum[T]`, C8.42).
  *
  * Covers the syntax of docs/compiler.md through C8.30 (patterns: guards, ranges, field patterns; C8.29: defer and errdefer; C8.28: string interpolation, raw and multi-line strings; C8.26: dotted imports; C8.25: bitwise operators, `()`, `let mut` and
  * `mut` patterns, `inout` in fn types and closures, string escapes, type aliases,
@@ -642,6 +642,7 @@ module.exports = grammar({
       $.comptime_if_expression,
       $.field_at_expression,
       $.attr_expression,
+      $.is_enum_expression,
       $.match_expression,
     ),
 
@@ -718,6 +719,14 @@ module.exports = grammar({
       '(',
       field('target', $._type),
       ')',
+    )),
+
+    // EReflect: `is_enum[T]` (C8.42), a `comptime if` condition
+    is_enum_expression: $ => prec(PREC.postfix + 1, seq(
+      field('kind', 'is_enum'),
+      '[',
+      field('target', $._type),
+      ']',
     )),
 
     // EIndex

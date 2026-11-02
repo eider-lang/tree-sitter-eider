@@ -227,6 +227,9 @@
 (attr_expression
   kind: _ @function.builtin)
 
+(is_enum_expression
+  kind: _ @function.builtin)
+
 (comptime_for_statement
   "comptime" @keyword.modifier)
 

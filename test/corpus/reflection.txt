@@ -99,3 +99,55 @@ fn enc[T](x: T, inout out: String) {
                   (call_expression
                     (identifier)
                     (arguments)))))))))))
+
+============================================================
+Derived trait default: is_enum
+============================================================
+
+@derive
+trait Enc {
+    fn enc(self, inout out: String) {
+        comptime if is_enum[Self] { out.push_str("e") } else { out.push_str("r") }
+    }
+}
+
+------------------------------------------------------------
+
+(source_file
+  (attribute
+    (identifier))
+  (trait_declaration
+    (type_identifier)
+    (declaration_list
+      (function_declaration
+        (identifier)
+        (parameters
+          (parameter
+            (self))
+          (parameter
+            (inout_modifier)
+            (identifier)
+            (type_identifier)))
+        (block
+          (expression_statement
+            (comptime_if_expression
+              (if_expression
+                (is_enum_expression
+                  (type_identifier))
+                (block
+                  (expression_statement
+                    (method_call_expression
+                      (identifier)
+                      (field_identifier)
+                      (arguments
+                        (string_literal
+                          (string_content))))))
+                (else_clause
+                  (block
+                    (expression_statement
+                      (method_call_expression
+                        (identifier)
+                        (field_identifier)
+                        (arguments
+                          (string_literal
+                            (string_content)))))))))))))))

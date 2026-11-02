@@ -64,6 +64,10 @@
         "named": true
       },
       {
+        "type": "is_enum_expression",
+        "named": true
+      },
+      {
         "type": "lambda_expression",
         "named": true
       },
@@ -1825,6 +1829,32 @@
     }
   },
   {
+    "type": "is_enum_expression",
+    "named": true,
+    "fields": {
+      "kind": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "is_enum",
+            "named": false
+          }
+        ]
+      },
+      "target": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_type",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "labeled_statement",
     "named": true,
     "fields": {
@@ -3458,6 +3488,10 @@
   {
     "type": "integer_literal",
     "named": true
+  },
+  {
+    "type": "is_enum",
+    "named": false
   },
   {
     "type": "label",
