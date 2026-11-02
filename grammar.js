@@ -625,6 +625,7 @@ module.exports = grammar({
     // ---- expressions
     _expression: $ => choice(
       $.integer_literal,
+      $.float_literal,
       $.string_literal,
       $.raw_string_literal,
       $.multiline_string_literal,
@@ -966,6 +967,14 @@ module.exports = grammar({
     integer_literal: _ => token(choice(
       /0[xX][0-9a-fA-F_]+/,
       /[0-9][0-9_]*/,
+    )),
+
+    // EFloat (eider-lang #43): a fraction, an exponent, or an `f32`/`f64` suffix makes a float;
+    // `1.` and `t.0.1` stay an integer and dots (the lexer there only takes an integer)
+    float_literal: _ => token(choice(
+      /[0-9][0-9_]*\.[0-9][0-9_]*([eE][+-]?[0-9][0-9_]*)?(f32|f64)?/,
+      /[0-9][0-9_]*[eE][+-]?[0-9][0-9_]*(f32|f64)?/,
+      /[0-9][0-9_]*(f32|f64)/,
     )),
 
     // EStr

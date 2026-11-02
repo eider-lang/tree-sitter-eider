@@ -48,6 +48,10 @@
         "named": true
       },
       {
+        "type": "float_literal",
+        "named": true
+      },
+      {
         "type": "identifier",
         "named": true
       },
@@ -3474,6 +3478,10 @@
   {
     "type": "fields",
     "named": false
+  },
+  {
+    "type": "float_literal",
+    "named": true
   },
   {
     "type": "fn",

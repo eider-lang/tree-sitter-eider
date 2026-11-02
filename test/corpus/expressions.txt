@@ -563,3 +563,56 @@ fn f() {
       (expression_statement
         (unary_expression
           (integer_literal))))))
+
+============================================================
+Float literals
+============================================================
+
+fn f() {
+    let a = (1.5, 2e10, 0.25f32, 1_000.000_1, 7f64, 1e-3, t.0.1)
+    let b = 3.max(4)
+    let c = 0xe5
+    let s = "{a:8.2} {b:+.3}"
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (tuple_expression
+          (float_literal)
+          (float_literal)
+          (float_literal)
+          (float_literal)
+          (float_literal)
+          (float_literal)
+          (field_expression
+            (field_expression
+              (identifier)
+              (integer_literal))
+            (integer_literal))))
+      (let_declaration
+        (identifier)
+        (method_call_expression
+          (integer_literal)
+          (field_identifier)
+          (arguments
+            (integer_literal))))
+      (let_declaration
+        (identifier)
+        (integer_literal))
+      (let_declaration
+        (identifier)
+        (string_literal
+          (interpolation
+            (identifier)
+            (format_spec))
+          (string_content)
+          (interpolation
+            (identifier)
+            (format_spec)))))))

@@ -164,6 +164,7 @@
 
 ; ---- literals
 (integer_literal) @number
+(float_literal) @number.float
 
 (negative_literal) @number
 

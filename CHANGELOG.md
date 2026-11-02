@@ -17,6 +17,9 @@ The grammar of Eider 0.3: everything the language gained since 0.2.
   (`comptime_for_statement`, also as a call's argument), `comptime if`
   (`comptime_if_expression`), `x.[f]` (`field_at_expression`), `attr[A](x)` and
   `has_attr[A](x)` (`attr_expression`).
+- Floating point (eider-lang issue #43): `float_literal` (`1.5`, `1e-3`, `2.5f32`, `7f64`; `1.`, `3.max(4)` and
+  `t.0.1` stay integers and dots), highlighted as `@number.float`. A format spec's precision
+  (`{x:.2}`) is part of the existing `format_spec`.
 The pattern-matching finish (eider-lang issues #98 and #105, docs/compiler.md C8.30):
 `match_arm` has an optional `guard`; `range_pattern` (`0..=9`, fields `start` and `end`),
 `record_pattern` (`P { x, y: 0, .. }`, of `field_pattern`s and a `rest_pattern`). `locals.scm`

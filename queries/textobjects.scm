@@ -151,3 +151,4 @@
 ] @comment.outer
 
 (integer_literal) @number.inner
+(float_literal) @number.inner
