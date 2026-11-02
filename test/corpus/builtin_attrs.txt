@@ -1,0 +1,35 @@
+============================================================
+The built-in @allow and comptime embed
+============================================================
+
+@allow(unused_uses, perf)
+fn f() uses io {}
+
+const Q: str = comptime embed("sql/q.sql")
+
+------------------------------------------------------------
+
+(source_file
+  (attribute
+    name: (identifier)
+    arguments: (attribute_arguments
+      (attribute_argument
+        key: (field_identifier))
+      (attribute_argument
+        key: (field_identifier))))
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters)
+    capabilities: (uses_clause
+      (capability
+        (identifier)))
+    body: (block))
+  (const_declaration
+    name: (identifier)
+    type: (type_identifier)
+    (comptime_modifier)
+    value: (call_expression
+      function: (identifier)
+      arguments: (arguments
+        (string_literal
+          (string_content))))))

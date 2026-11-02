@@ -5,6 +5,15 @@ always the toolchain's (eider-lang's `VERSION`, the language it parses), its PAT
 before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 `docs/site/tooling/releases.md`.
 
+## Unreleased
+
+For Eider 0.5.
+
+- `comptime embed("path")` (eider-lang #102, C8.55) is an ordinary call in the grammar; `embed` is
+  highlighted as a builtin function.
+- `@allow(lint, ...)` (eider-lang #113, C8.56) is an ordinary attribute with bare keys; corpus case
+  `test/corpus/builtin_attrs.txt` covers both.
+
 ## 0.4.0
 
 The grammar of Eider 0.4: everything the language gained since 0.3.

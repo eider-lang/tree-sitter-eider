@@ -110,7 +110,7 @@
 
 ((call_expression
   function: (identifier) @function.builtin)
-  (#any-of? @function.builtin "print" "println" "eprint" "eprintln" "panic"))
+  (#any-of? @function.builtin "print" "println" "eprint" "eprintln" "panic" "embed"))
 
 (method_call_expression
   method: (field_identifier) @function.method.call)
