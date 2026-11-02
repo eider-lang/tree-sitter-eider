@@ -5,6 +5,24 @@ always the toolchain's (eider-lang's `VERSION`, the language it parses), its PAT
 before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 `docs/site/tooling/releases.md`.
 
+## 0.4.0
+
+The grammar of Eider 0.4: everything the language gained since 0.3.
+
+- Reflective default implementations (eider-lang #99, C8.42): `is_enum_type[T]` is a `comptime if`
+  condition (grammar, highlight query, corpus case; the name is longer than `is_enum` because
+  `is_enum` is a common variable name).
+- Associated types (eider-lang #107, C8.45): `associated_type` in trait and impl bodies.
+- Floating point (eider-lang #43): `float_literal` (`1.5`, `1e-3`, `2.5f32`, `7f64`; `1.`,
+  `3.max(4)` and `t.0.1` stay integers and dots), highlighted as `@number.float`. A format spec's
+  precision (`{x:.2}`) is part of the existing `format_spec`.
+- Capability polymorphism (eider-lang #46, C8.46): a `function_type` has an optional
+  `capabilities` field, a `function_type_uses` (`fn() -> T uses io + E`, names joined with `+`);
+  a `type_parameter` may start with `uses` (`[T, uses E]`). A `uses` after a fn type in a
+  declaration's result type belongs to the declaration, as in the compiler.
+- Trait objects (eider-lang #18, C8.47): `dyn_type` (`dyn Trait`, field `trait`); `dyn` stays a
+  name everywhere else. Highlighted as `@keyword`.
+
 ## 0.3.0
 
 The grammar of Eider 0.3: everything the language gained since 0.2.
@@ -17,17 +35,6 @@ The grammar of Eider 0.3: everything the language gained since 0.2.
   (`comptime_for_statement`, also as a call's argument), `comptime if`
   (`comptime_if_expression`), `x.[f]` (`field_at_expression`), `attr[A](x)` and
   `has_attr[A](x)` (`attr_expression`).
-- Floating point (eider-lang issue #43): `float_literal` (`1.5`, `1e-3`, `2.5f32`, `7f64`; `1.`, `3.max(4)` and
-  `t.0.1` stay integers and dots), highlighted as `@number.float`. A format spec's precision
-  (`{x:.2}`) is part of the existing `format_spec`.
-Capability polymorphism (eider-lang issue #46, docs/compiler.md C8.46): a `function_type` has an
-optional `capabilities` field, a `function_type_uses` (`fn() -> T uses io + E`, names joined
-with `+`); a `type_parameter` may start with `uses` (`[T, uses E]`). A `uses` after a fn type
-in a declaration's result type belongs to the declaration, as in the compiler.
-
-Trait objects (eider-lang issue #18, docs/compiler.md C8.47): `dyn_type` (`dyn Trait`, field
-`trait`); `dyn` stays a name everywhere else. Highlighted as `@keyword`.
-
 The pattern-matching finish (eider-lang issues #98 and #105, docs/compiler.md C8.30):
 `match_arm` has an optional `guard`; `range_pattern` (`0..=9`, fields `start` and `end`),
 `record_pattern` (`P { x, y: 0, .. }`, of `field_pattern`s and a `rest_pattern`). `locals.scm`
