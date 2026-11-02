@@ -80,3 +80,90 @@ fn f(g: fn(i32) -> fn() -> i32) {}
             (function_type_parameters)
             (type_identifier)))))
     (block)))
+
+============================================================
+Capabilities of fn types, a capability parameter (C8.46)
+============================================================
+
+fn map_all[T, U, uses E](xs: List[T], f: fn(T) -> U uses E, g: fn() uses io + clock) -> List[U] uses E {}
+fn two(f: fn() uses io, i: i32) {}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier))
+      (type_parameter
+        (type_identifier))
+      (type_parameter
+        (type_identifier)))
+    (parameters
+      (parameter
+        (identifier)
+        (generic_type
+          (type_identifier)
+          (type_arguments
+            (type_identifier))))
+      (parameter
+        (identifier)
+        (function_type
+          (function_type_parameters
+            (type_identifier))
+          (type_identifier)
+          (function_type_uses
+            (capability
+              (identifier)))))
+      (parameter
+        (identifier)
+        (function_type
+          (function_type_parameters)
+          (function_type_uses
+            (capability
+              (identifier))
+            (capability
+              (identifier))))))
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (type_identifier)))
+    (uses_clause
+      (capability
+        (identifier)))
+    (block))
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (function_type
+          (function_type_parameters)
+          (function_type_uses
+            (capability
+              (identifier)))))
+      (parameter
+        (identifier)
+        (type_identifier)))
+    (block)))
+
+============================================================
+A uses after a result fn type belongs to the declaration
+============================================================
+
+fn make() -> fn() -> i32 uses io {}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (function_type
+      (function_type_parameters)
+      (type_identifier))
+    (uses_clause
+      (capability
+        (identifier)))
+    (block)))

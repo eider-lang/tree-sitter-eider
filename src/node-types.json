@@ -1405,7 +1405,35 @@
         "required": false,
         "types": [
           {
-            "type": "_type",
+            "type": "array_type",
+            "named": true
+          },
+          {
+            "type": "function_type",
+            "named": true
+          },
+          {
+            "type": "generic_type",
+            "named": true
+          },
+          {
+            "type": "parenthesized_type",
+            "named": true
+          },
+          {
+            "type": "scoped_type_identifier",
+            "named": true
+          },
+          {
+            "type": "tuple_type",
+            "named": true
+          },
+          {
+            "type": "type_identifier",
+            "named": true
+          },
+          {
+            "type": "unit_type",
             "named": true
           }
         ]
@@ -1490,7 +1518,35 @@
         "required": false,
         "types": [
           {
-            "type": "_type",
+            "type": "array_type",
+            "named": true
+          },
+          {
+            "type": "function_type",
+            "named": true
+          },
+          {
+            "type": "generic_type",
+            "named": true
+          },
+          {
+            "type": "parenthesized_type",
+            "named": true
+          },
+          {
+            "type": "scoped_type_identifier",
+            "named": true
+          },
+          {
+            "type": "tuple_type",
+            "named": true
+          },
+          {
+            "type": "type_identifier",
+            "named": true
+          },
+          {
+            "type": "unit_type",
             "named": true
           }
         ]
@@ -1525,6 +1581,16 @@
     "type": "function_type",
     "named": true,
     "fields": {
+      "capabilities": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "function_type_uses",
+            "named": true
+          }
+        ]
+      },
       "parameters": {
         "multiple": false,
         "required": true,
@@ -1561,6 +1627,21 @@
         },
         {
           "type": "inout_type",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "function_type_uses",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "capability",
           "named": true
         }
       ]
@@ -2974,6 +3055,16 @@
           {
             "type": "trait_bounds",
             "named": true
+          }
+        ]
+      },
+      "capability": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "uses",
+            "named": false
           }
         ]
       },

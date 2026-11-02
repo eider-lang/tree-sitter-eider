@@ -24,6 +24,8 @@
  *
  * Associated types (C8.45): associated_type in trait and impl bodies; `T.Item` is a scoped_type_identifier.
  *
+ * Capability polymorphism (C8.46): function_type_uses (`fn() uses io + E`), `uses E` type parameters.
+ *
  * Covers the syntax of docs/compiler.md through C8.30 (patterns: guards, ranges, field patterns; C8.29: defer and errdefer; C8.28: string interpolation, raw and multi-line strings; C8.26: dotted imports; C8.25: bitwise operators, `()`, `let mut` and
  * `mut` patterns, `inout` in fn types and closures, string escapes, type aliases,
  * `for (k, v)`, `impl From[E] for T`, `while let`, labeled loops, method chains across lines).
@@ -283,7 +285,9 @@ module.exports = grammar({
     // GParam list
     type_parameters: $ => seq('[', commaSep1($.type_parameter), ']'),
 
+    // `uses E` is a capability parameter (docs/compiler.md, "C8.46")
     type_parameter: $ => seq(
+      optional(field('capability', 'uses')),
       field('name', typeId($)),
       optional(seq(':', field('bounds', $.trait_bounds))),
     ),
@@ -319,9 +323,28 @@ module.exports = grammar({
       field('name', $.identifier),
       optional(field('type_parameters', $.type_parameters)),
       field('parameters', $.parameters),
-      optional(seq('->', field('return_type', $._type))),
+      optional(seq('->', field('return_type', $._result_type))),
       optional(field('capabilities', $.uses_clause)),
     ),
+
+    // A declaration's result type: a fn type there leaves a following `uses` to the
+    // declaration (parse.ei `in_ret`, docs/compiler.md "C8.46")
+    _result_type: $ => choice(
+      typeId($),
+      $.scoped_type_identifier,
+      $.generic_type,
+      $.array_type,
+      $.tuple_type,
+      $.unit_type,
+      alias($._function_type_plain, $.function_type),
+      $.parenthesized_type,
+    ),
+
+    _function_type_plain: $ => prec.right(seq(
+      'fn',
+      field('parameters', $.function_type_parameters),
+      optional(seq('->', field('return_type', $._type))),
+    )),
 
     parameters: $ => seq('(', commaSep($.parameter), ')'),
 
@@ -477,6 +500,14 @@ module.exports = grammar({
       'fn',
       field('parameters', $.function_type_parameters),
       optional(seq('->', field('return_type', $._type))),
+      optional(field('capabilities', $.function_type_uses)),
+    )),
+
+    // `fn() -> T uses io + E`: the capabilities a fn type carries (C8.46)
+    function_type_uses: $ => prec.right(seq(
+      'uses',
+      $.capability,
+      repeat(seq('+', $.capability)),
     )),
 
     // `fn(inout T) -> R` (docs/compiler.md, "C8.7")
