@@ -1837,7 +1837,7 @@
         "required": true,
         "types": [
           {
-            "type": "is_enum",
+            "type": "is_enum_type",
             "named": false
           }
         ]
@@ -3490,7 +3490,7 @@
     "named": true
   },
   {
-    "type": "is_enum",
+    "type": "is_enum_type",
     "named": false
   },
   {

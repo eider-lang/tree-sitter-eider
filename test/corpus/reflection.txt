@@ -107,7 +107,7 @@ Derived trait default: is_enum
 @derive
 trait Enc {
     fn enc(self, inout out: String) {
-        comptime if is_enum[Self] { out.push_str("e") } else { out.push_str("r") }
+        comptime if is_enum_type[Self] { out.push_str("e") } else { out.push_str("r") }
     }
 }
 

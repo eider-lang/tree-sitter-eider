@@ -3818,7 +3818,7 @@
             "name": "kind",
             "content": {
               "type": "STRING",
-              "value": "is_enum"
+              "value": "is_enum_type"
             }
           },
           {
