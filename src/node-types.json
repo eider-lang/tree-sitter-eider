@@ -504,6 +504,32 @@
     }
   },
   {
+    "type": "associated_type",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "type_identifier",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "_type",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "attr_body",
     "named": true,
     "fields": {},
@@ -1079,6 +1105,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "associated_type",
+          "named": true
+        },
         {
           "type": "function_declaration",
           "named": true

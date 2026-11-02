@@ -22,6 +22,8 @@
  * Comptime reflection ("C8.41"): comptime_for_statement (also as a call's argument),
  * comptime_if_expression, field_at_expression (`x.[f]`), attr_expression (`attr[A](x)`), is_enum_expression (`is_enum_type[T]`, C8.42).
  *
+ * Associated types (C8.45): associated_type in trait and impl bodies; `T.Item` is a scoped_type_identifier.
+ *
  * Covers the syntax of docs/compiler.md through C8.30 (patterns: guards, ranges, field patterns; C8.29: defer and errdefer; C8.28: string interpolation, raw and multi-line strings; C8.26: dotted imports; C8.25: bitwise operators, `()`, `let mut` and
  * `mut` patterns, `inout` in fn types and closures, string escapes, type aliases,
  * `for (k, v)`, `impl From[E] for T`, `while let`, labeled loops, method chains across lines).
@@ -373,8 +375,16 @@ module.exports = grammar({
 
     declaration_list: $ => seq(
       '{',
-      repeat(choice($._method, $._item_sep)),
+      repeat(choice($._method, $.associated_type, $._item_sep)),
       '}',
+    ),
+
+    // IAssoc (docs/compiler.md, "C8.45"): a trait's `type Item` and an impl's `type Item = i32`.
+    // (`T.Item` and `Self.Item` in a type are scoped_type_identifier, as for a module's type)
+    associated_type: $ => seq(
+      'type',
+      field('name', typeId($)),
+      optional(seq('=', field('type', $._type))),
     ),
 
     _method: $ => choice(

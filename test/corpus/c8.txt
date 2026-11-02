@@ -710,3 +710,80 @@ fn f() {
           (integer_literal)
           (identifier))
         (block)))))
+
+================================================================================
+associated types (C8.45)
+================================================================================
+
+trait Container {
+    type Item
+    fn get(self, i: usize) -> Self.Item
+}
+
+impl Container for Bag {
+    type Item = i32
+    fn get(self, i: usize) -> Self.Item { 1 }
+}
+
+fn first[C: Container](c: C) -> Option[C.Item] { None }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (trait_declaration
+    (type_identifier)
+    (declaration_list
+      (associated_type
+        (type_identifier))
+      (function_signature
+        (identifier)
+        (parameters
+          (parameter
+            (self))
+          (parameter
+            (identifier)
+            (type_identifier)))
+        (scoped_type_identifier
+          (identifier)
+          (type_identifier)))))
+  (impl_declaration
+    (type_identifier)
+    (type_identifier)
+    (declaration_list
+      (associated_type
+        (type_identifier)
+        (type_identifier))
+      (function_declaration
+        (identifier)
+        (parameters
+          (parameter
+            (self))
+          (parameter
+            (identifier)
+            (type_identifier)))
+        (scoped_type_identifier
+          (identifier)
+          (type_identifier))
+        (block
+          (expression_statement
+            (integer_literal))))))
+  (function_declaration
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier)
+        (trait_bounds
+          (type_identifier))))
+    (parameters
+      (parameter
+        (identifier)
+        (type_identifier)))
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (scoped_type_identifier
+          (identifier)
+          (type_identifier))))
+    (block
+      (expression_statement
+        (identifier)))))
