@@ -57,7 +57,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "attribute"
+          "name": "attribute_list"
         },
         {
           "type": "SYMBOL",
@@ -484,13 +484,71 @@
         }
       ]
     },
-    "attribute": {
+    "attribute_list": {
       "type": "SEQ",
       "members": [
         {
           "type": "STRING",
           "value": "@"
         },
+        {
+          "type": "STRING",
+          "value": "["
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "attribute"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": ","
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": ","
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": "]"
+        }
+      ]
+    },
+    "attribute": {
+      "type": "SEQ",
+      "members": [
         {
           "type": "FIELD",
           "name": "name",
@@ -822,7 +880,7 @@
               },
               {
                 "type": "SYMBOL",
-                "name": "attribute"
+                "name": "attribute_list"
               },
               {
                 "type": "SYMBOL",
@@ -890,7 +948,7 @@
           "type": "REPEAT",
           "content": {
             "type": "SYMBOL",
-            "name": "attribute"
+            "name": "attribute_list"
           }
         },
         {
@@ -1518,6 +1576,22 @@
       ]
     },
     "parameter": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "attribute_list"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_parameter"
+        }
+      ]
+    },
+    "_parameter": {
       "type": "CHOICE",
       "members": [
         {

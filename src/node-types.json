@@ -138,7 +138,7 @@
         "named": true
       },
       {
-        "type": "attribute",
+        "type": "attribute_list",
         "named": true
       },
       {
@@ -736,6 +736,21 @@
       "types": [
         {
           "type": "attribute_argument",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "attribute_list",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "attribute",
           "named": true
         }
       ]
@@ -2475,9 +2490,13 @@
       }
     },
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "attribute_list",
+          "named": true
+        },
         {
           "type": "inout_modifier",
           "named": true
@@ -2614,7 +2633,7 @@
       "required": false,
       "types": [
         {
-          "type": "attribute",
+          "type": "attribute_list",
           "named": true
         },
         {
@@ -3231,7 +3250,7 @@
       "required": false,
       "types": [
         {
-          "type": "attribute",
+          "type": "attribute_list",
           "named": true
         }
       ]

@@ -143,7 +143,7 @@ module.exports = grammar({
       $.type_declaration,
       $.type_alias_declaration,
       $.attr_declaration,
-      $.attribute,
+      $.attribute_list,
       $.function_declaration,
       $.function_signature,
       $.const_declaration,
@@ -213,9 +213,18 @@ module.exports = grammar({
       field('type', $._type),
     ),
 
-    // Attr: `@json`, `@json(name = "id", skip)`, `@alias.name(...)` (docs/compiler.md, "C8.40")
-    attribute: $ => seq(
+    // A group of attributes: `@[json(name = "id", skip), validate(min = 1)]`, the only form
+    // (docs/compiler.md, "C8.60"). It goes inline before an item, field, variant or parameter,
+    // or on its own lines above one.
+    attribute_list: $ => seq(
       '@',
+      '[',
+      commaSep($.attribute),
+      ']',
+    ),
+
+    // Attr: `json`, `json(name = "id", skip)`, `alias.name(...)` (docs/compiler.md, "C8.40")
+    attribute: $ => seq(
       field('name', $.identifier),
       optional(seq('.', field('member', $.identifier))),
       optional(field('arguments', $.attribute_arguments)),
@@ -256,7 +265,7 @@ module.exports = grammar({
     // (attributes before a field, on its line or the ones before)
     record_body: $ => seq(
       '{',
-      repeat(choice($._newline, ',', $.attribute, $.field_declaration)),
+      repeat(choice($._newline, ',', $.attribute_list, $.field_declaration)),
       '}',
     ),
 
@@ -271,7 +280,7 @@ module.exports = grammar({
 
     // Variant
     variant: $ => seq(
-      repeat($.attribute),
+      repeat($.attribute_list),
       field('name', $.identifier),
       optional(field('fields', $.variant_fields)),
     ),
@@ -352,7 +361,9 @@ module.exports = grammar({
     parameters: $ => seq('(', commaSep($.parameter), ')'),
 
     // Param; `self` may omit its type
-    parameter: $ => choice(
+    parameter: $ => seq(repeat($.attribute_list), $._parameter),
+
+    _parameter: $ => choice(
       seq(
         optional($.inout_modifier),
         field('name', choice($.identifier, $.self)),

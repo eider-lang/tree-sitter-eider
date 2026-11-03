@@ -104,7 +104,7 @@ fn enc[T](x: T, inout out: String) {
 Derived trait default: is_enum
 ============================================================
 
-@derive
+@[derive]
 trait Enc {
     fn enc(self, inout out: String) {
         comptime if is_enum_type[Self] { out.push_str("e") } else { out.push_str("r") }
@@ -114,8 +114,9 @@ trait Enc {
 ------------------------------------------------------------
 
 (source_file
-  (attribute
-    (identifier))
+  (attribute_list
+    (attribute
+      (identifier)))
   (trait_declaration
     (type_identifier)
     (declaration_list

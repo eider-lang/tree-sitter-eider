@@ -1,8 +1,8 @@
 ============================================================
-The built-in @allow and comptime embed
+The built-in @[allow] and comptime embed
 ============================================================
 
-@allow(unused_uses, perf)
+@[allow(unused_uses, perf)]
 fn f() uses io {}
 
 const Q: str = comptime embed("sql/q.sql")
@@ -10,13 +10,14 @@ const Q: str = comptime embed("sql/q.sql")
 ------------------------------------------------------------
 
 (source_file
-  (attribute
-    name: (identifier)
-    arguments: (attribute_arguments
-      (attribute_argument
-        key: (field_identifier))
-      (attribute_argument
-        key: (field_identifier))))
+  (attribute_list
+    (attribute
+      name: (identifier)
+      arguments: (attribute_arguments
+        (attribute_argument
+          key: (field_identifier))
+        (attribute_argument
+          key: (field_identifier)))))
   (function_declaration
     name: (identifier)
     parameters: (parameters)

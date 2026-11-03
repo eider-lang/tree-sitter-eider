@@ -5,6 +5,12 @@ always the toolchain's (eider-lang's `VERSION`, the language it parses), its PAT
 before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 `docs/site/tooling/releases.md`.
 
+## Unreleased (for Eider 0.6)
+
+- Attributes are the group `@[a, b(key = value)]` only (eider-lang #155, C8.60): a new `attribute_list`
+  node holds `attribute` nodes (which lost their `@`); a list goes before an item, a field, a variant
+  or a parameter. The bare `@name(...)` no longer parses. Corpus and highlights follow.
+
 ## 0.5.0
 
 For Eider 0.5 (`eider = "0.5"`).

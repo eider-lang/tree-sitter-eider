@@ -39,53 +39,57 @@ attr route {
 Attributes on items, fields and variants
 ============================================================
 
-@json(name = "pt", skip)
-@m.note
+@[json(name = "pt", skip)]
+@[m.note]
 type Point = {
-    @json(name = "X") x: i32,
-    @json(skip)
+    @[json(name = "X")] x: i32,
+    @[json(skip)]
     y: i32,
 }
 
 type Shape =
-    | @json(name = "circle") Circle(r: i64)
+    | @[json(name = "circle")] Circle(r: i64)
     | Empty
 
-@inline fn f() {}
+@[inline] fn f() {}
 
 ------------------------------------------------------------
 
 (source_file
-  (attribute
-    name: (identifier)
-    arguments: (attribute_arguments
-      (attribute_argument
-        key: (field_identifier)
-        value: (string_literal
-          (string_content)))
-      (attribute_argument
-        key: (field_identifier))))
-  (attribute
-    name: (identifier)
-    member: (identifier))
+  (attribute_list
+    (attribute
+      name: (identifier)
+      arguments: (attribute_arguments
+        (attribute_argument
+          key: (field_identifier)
+          value: (string_literal
+            (string_content)))
+        (attribute_argument
+          key: (field_identifier)))))
+  (attribute_list
+    (attribute
+      name: (identifier)
+      member: (identifier)))
   (type_declaration
     name: (type_identifier)
     body: (record_body
-      (attribute
-        name: (identifier)
-        arguments: (attribute_arguments
-          (attribute_argument
-            key: (field_identifier)
-            value: (string_literal
-              (string_content)))))
+      (attribute_list
+        (attribute
+          name: (identifier)
+          arguments: (attribute_arguments
+            (attribute_argument
+              key: (field_identifier)
+              value: (string_literal
+                (string_content))))))
       (field_declaration
         name: (field_identifier)
         type: (type_identifier))
-      (attribute
-        name: (identifier)
-        arguments: (attribute_arguments
-          (attribute_argument
-            key: (field_identifier))))
+      (attribute_list
+        (attribute
+          name: (identifier)
+          arguments: (attribute_arguments
+            (attribute_argument
+              key: (field_identifier)))))
       (field_declaration
         name: (field_identifier)
         type: (type_identifier))))
@@ -93,13 +97,14 @@ type Shape =
     name: (type_identifier)
     body: (variant_list
       (variant
-        (attribute
-          name: (identifier)
-          arguments: (attribute_arguments
-            (attribute_argument
-              key: (field_identifier)
-              value: (string_literal
-                (string_content)))))
+        (attribute_list
+          (attribute
+            name: (identifier)
+            arguments: (attribute_arguments
+              (attribute_argument
+                key: (field_identifier)
+                value: (string_literal
+                  (string_content))))))
         name: (identifier)
         fields: (variant_fields
           (variant_field
@@ -107,8 +112,9 @@ type Shape =
             type: (type_identifier))))
       (variant
         name: (identifier))))
-  (attribute
-    name: (identifier))
+  (attribute_list
+    (attribute
+      name: (identifier)))
   (function_declaration
     name: (identifier)
     parameters: (parameters)
@@ -133,3 +139,75 @@ fn attr(x: i32) -> i32 { x }
     body: (block
       (expression_statement
         (identifier)))))
+
+============================================================
+Grouped attributes: several in one list, over lines, on parameters
+============================================================
+
+@[json(name = "pt"), other]
+type Point = {
+    @[
+        json(skip),
+        m.note(text = "y"),
+    ]
+    y: i32,
+}
+
+fn f(@[other] a: i32, @[json(skip)] inout b: i32, c: i32) {}
+
+------------------------------------------------------------
+
+(source_file
+  (attribute_list
+    (attribute
+      (identifier)
+      (attribute_arguments
+        (attribute_argument
+          (field_identifier)
+          (string_literal
+            (string_content)))))
+    (attribute
+      (identifier)))
+  (type_declaration
+    (type_identifier)
+    (record_body
+      (attribute_list
+        (attribute
+          (identifier)
+          (attribute_arguments
+            (attribute_argument
+              (field_identifier))))
+        (attribute
+          (identifier)
+          (identifier)
+          (attribute_arguments
+            (attribute_argument
+              (field_identifier)
+              (string_literal
+                (string_content))))))
+      (field_declaration
+        (field_identifier)
+        (type_identifier))))
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (attribute_list
+          (attribute
+            (identifier)))
+        (identifier)
+        (type_identifier))
+      (parameter
+        (attribute_list
+          (attribute
+            (identifier)
+            (attribute_arguments
+              (attribute_argument
+                (field_identifier)))))
+        (inout_modifier)
+        (identifier)
+        (type_identifier))
+      (parameter
+        (identifier)
+        (type_identifier)))
+    (block)))

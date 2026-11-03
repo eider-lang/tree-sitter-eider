@@ -207,9 +207,11 @@
 ((line_comment) @comment.documentation
   (#lua-match? @comment.documentation "^///$"))
 
-; ---- attributes (eider-lang docs/compiler.md, "C8.40")
+; ---- attributes (eider-lang docs/compiler.md, "C8.40", grouped `@[...]` "C8.60")
+(attribute_list
+  "@" @attribute)
+
 (attribute
-  "@" @attribute
   name: (identifier) @attribute)
 
 (attribute
