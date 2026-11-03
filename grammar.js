@@ -246,11 +246,10 @@ module.exports = grammar({
       field('body', $.attr_body),
     ),
 
+    // a key may carry attributes (`@[names_module] with: str = ""`, eider-lang #164)
     attr_body: $ => seq(
       '{',
-      repeat($._newline),
-      repeat(seq($.attr_key, repeat1(choice(',', $._newline)))),
-      optional($.attr_key),
+      repeat(choice($._newline, ',', $.attribute_list, $.attr_key)),
       '}',
     ),
 

@@ -211,3 +211,31 @@ fn f(@[other] a: i32, @[json(skip)] inout b: i32, c: i32) {}
         (identifier)
         (type_identifier)))
     (block)))
+
+============================================================
+Attributes on the keys of an attribute declaration
+============================================================
+
+pub attr serial {
+    name: str = "",
+    @[names_module] with: str = "",
+}
+
+------------------------------------------------------------
+
+(source_file
+  (attr_declaration
+    (visibility_modifier)
+    name: (type_identifier)
+    body: (attr_body
+      (attr_key
+        name: (field_identifier)
+        type: (type_identifier)
+        default: (string_literal))
+      (attribute_list
+        (attribute
+          name: (identifier)))
+      (attr_key
+        name: (field_identifier)
+        type: (type_identifier)
+        default: (string_literal)))))

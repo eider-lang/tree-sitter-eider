@@ -548,6 +548,10 @@
         {
           "type": "attr_key",
           "named": true
+        },
+        {
+          "type": "attribute_list",
+          "named": true
         }
       ]
     }
