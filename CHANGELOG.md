@@ -5,9 +5,9 @@ always the toolchain's (eider-lang's `VERSION`, the language it parses), its PAT
 before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 `docs/site/tooling/releases.md`.
 
-## Unreleased
+## 0.5.0
 
-For Eider 0.5.
+For Eider 0.5 (`eider = "0.5"`).
 
 - `comptime embed("path")` (eider-lang #102, C8.55) is an ordinary call in the grammar; `embed` is
   highlighted as a builtin function.
