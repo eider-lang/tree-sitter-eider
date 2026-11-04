@@ -616,3 +616,82 @@ fn f() {
           (interpolation
             (identifier)
             (format_spec)))))))
+
+================================================================================
+Calls with type arguments written out
+================================================================================
+
+fn main() {
+    let a = id[i32](1)
+    let c = decode[Order](text)?
+    let d = make[i64]().map_err(show)
+    let b = pair[List[i32], Map[str, bool]](xs, m)
+    let e = xs[i]
+    let f = xs[i].len()
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (call_expression
+          (identifier)
+          (type_arguments
+            (type_identifier))
+          (arguments
+            (integer_literal))))
+      (let_declaration
+        (identifier)
+        (try_expression
+          (call_expression
+            (identifier)
+            (type_arguments
+              (type_identifier))
+            (arguments
+              (identifier)))))
+      (let_declaration
+        (identifier)
+        (method_call_expression
+          (call_expression
+            (identifier)
+            (type_arguments
+              (type_identifier))
+            (arguments))
+          (field_identifier)
+          (arguments
+            (identifier))))
+      (let_declaration
+        (identifier)
+        (call_expression
+          (identifier)
+          (type_arguments
+            (generic_type
+              (type_identifier)
+              (type_arguments
+                (type_identifier)))
+            (generic_type
+              (type_identifier)
+              (type_arguments
+                (type_identifier)
+                (type_identifier))))
+          (arguments
+            (identifier)
+            (identifier))))
+      (let_declaration
+        (identifier)
+        (index_expression
+          (identifier)
+          (identifier)))
+      (let_declaration
+        (identifier)
+        (method_call_expression
+          (index_expression
+            (identifier)
+            (identifier))
+          (field_identifier)
+          (arguments))))))

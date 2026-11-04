@@ -5,6 +5,12 @@ always the toolchain's (eider-lang's `VERSION`, the language it parses), its PAT
 before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 `docs/site/tooling/releases.md`.
 
+## Unreleased (for Eider 0.7)
+
+- Type arguments written at a call, `f[T](x)` (eider-lang #149, C8.66): `call_expression` has an
+  optional `type_arguments` field. `f[T](x)` and the index `f[i]` start alike; the parser settles it
+  at the `(` (GLR conflict with `prec.dynamic`), so `xs[i]` still parses as an `index_expression`.
+
 ## 0.6.0
 
 For Eider 0.6 (`eider = "0.6"`).

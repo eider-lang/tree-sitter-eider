@@ -128,6 +128,7 @@ module.exports = grammar({
   conflicts: $ => [
     [$.module_path],
     [$.comptime_modifier, $.comptime_if_expression],
+    [$._expression, $.call_expression],
   ],
 
   rules: {
@@ -742,11 +743,20 @@ module.exports = grammar({
       field('type', $._type),
     )),
 
-    // ECall: only named functions can be called (`f(x)`; `alias.f(x)` parses as a method call)
-    call_expression: $ => prec(PREC.postfix, seq(
-      field('function', choice($.identifier, $.self)),
-      field('arguments', $.arguments),
-    )),
+    // ECall: only named functions can be called (`f(x)`; `alias.f(x)` parses as a method call),
+    // with type arguments written out (`f[T](x)`, 0.7)
+    // (`f[T](x)` and the index `f[i]` share their start: a conflict the parser settles at the `(`)
+    call_expression: $ => choice(
+      prec(PREC.postfix, seq(
+        field('function', choice($.identifier, $.self)),
+        field('arguments', $.arguments),
+      )),
+      prec.dynamic(1, seq(
+        field('function', choice($.identifier, $.self)),
+        field('type_arguments', $.type_arguments),
+        field('arguments', $.arguments),
+      )),
+    ),
 
     // EMethod
     method_call_expression: $ => prec(PREC.postfix, seq(
