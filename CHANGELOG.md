@@ -5,7 +5,12 @@ always the toolchain's (eider-lang's `VERSION`, the language it parses), its PAT
 before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 `docs/site/tooling/releases.md`.
 
-## Unreleased (for Eider 0.7)
+## 0.7.0
+
+For Eider 0.7 (`eider = "0.7"`). The grammar follows the syntax added in 0.7: named and default arguments, `List[...]`
+literals, `let PATTERN = e else { ... }` and type arguments at a call.
+
+Not in 0.7.0: generating the grammar from the compiler's (eider-lang #150, remaining part).
 
 - Named arguments and default arguments (eider-lang #110, C8.81): `named_argument` (`retries = 3`, `buf = inout b`)
   in `arguments`, and an optional `default` field on a `parameter` (`retries: i32 = 3`). Highlights
