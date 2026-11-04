@@ -7,6 +7,9 @@ before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 
 ## Unreleased (for Eider 0.7)
 
+- Named arguments and default arguments (eider-lang #110, C8.81): `named_argument` (`retries = 3`, `buf = inout b`)
+  in `arguments`, and an optional `default` field on a `parameter` (`retries: i32 = 3`). Highlights
+  mark the name as a parameter.
 - List literals `List[a, b]` (eider-lang #49, C8.73): a `list_expression`, whose opening token is `List[` (so
   `List.new()` and the type `List[i32]` are unchanged); folds and indents follow.
 - `let PATTERN = e else { ... }` (eider-lang #106, C8.71): `let_declaration` takes a `variant_pattern` or

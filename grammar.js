@@ -369,6 +369,8 @@ module.exports = grammar({
         field('name', choice($.identifier, $.self)),
         ':',
         field('type', $._type),
+        // a default argument: `retries: i32 = 3` (docs/compiler.md, "C8.81")
+        optional(seq('=', field('default', $._expression))),
       ),
       seq(optional($.inout_modifier), field('name', $.self)),
     ),
@@ -816,7 +818,14 @@ module.exports = grammar({
     // ETry
     try_expression: $ => prec(PREC.postfix, seq($._expression, '?')),
 
-    arguments: $ => seq('(', commaSep(choice($._expression, $.inout_argument, $.comptime_for_statement)), ')'),
+    arguments: $ => seq('(', commaSep(choice($._expression, $.inout_argument, $.named_argument, $.comptime_for_statement)), ')'),
+
+    // EArg with a name: `retries = 3`, `buf = inout b` (docs/compiler.md, "C8.81")
+    named_argument: $ => seq(
+      field('name', $.identifier),
+      '=',
+      field('value', choice($._expression, $.inout_argument)),
+    ),
 
     // EArg with the inout flag
     inout_argument: $ => seq('inout', $._expression),

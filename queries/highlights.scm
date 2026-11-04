@@ -39,6 +39,9 @@
 (lambda_parameter
   name: (identifier) @variable.parameter)
 
+(named_argument
+  name: (identifier) @variable.parameter)
+
 ; loop labels: `rows: for ...`, `break rows`
 (label) @label
 

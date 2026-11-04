@@ -764,3 +764,62 @@ fn f(x: i32) -> List[i32] {
               (block
                 (expression_statement
                   (integer_literal))))))))))
+
+================================================================================
+Named arguments and default arguments
+================================================================================
+
+fn open(path: str, retries: i32 = 3, scale: f64 = -1.5) -> bool {
+    open("a", retries = 5)
+    open(path = "b", scale = 2.0)
+    bump(n = inout total)
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_identifier))
+      (parameter
+        (identifier)
+        (type_identifier)
+        (integer_literal))
+      (parameter
+        (identifier)
+        (type_identifier)
+        (unary_expression
+          (float_literal))))
+    (type_identifier)
+    (block
+      (expression_statement
+        (call_expression
+          (identifier)
+          (arguments
+            (string_literal
+              (string_content))
+            (named_argument
+              (identifier)
+              (integer_literal)))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (arguments
+            (named_argument
+              (identifier)
+              (string_literal
+                (string_content)))
+            (named_argument
+              (identifier)
+              (float_literal)))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (arguments
+            (named_argument
+              (identifier)
+              (inout_argument
+                (identifier)))))))))
