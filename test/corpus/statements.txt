@@ -240,3 +240,82 @@ fn f() -> Result[i32, str] {
           (identifier)
           (arguments
             (identifier)))))))
+
+================================================================================
+let else
+================================================================================
+
+fn f(o: Option[i32], r: Result[P, str]) -> i32 {
+    let Some(a) = o else { return 0 }
+    let Ok(P { x, y: _ }) = r else {
+        return 1
+    }
+    let Some(b) = if x > 0 { o } else { None } else { return 2 }
+    a + b
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (generic_type
+          (type_identifier)
+          (type_arguments
+            (type_identifier))))
+      (parameter
+        (identifier)
+        (generic_type
+          (type_identifier)
+          (type_arguments
+            (type_identifier)
+            (type_identifier)))))
+    (type_identifier)
+    (block
+      (let_declaration
+        (variant_pattern
+          (identifier)
+          (identifier))
+        (identifier)
+        (block
+          (return_statement
+            (integer_literal))))
+      (let_declaration
+        (variant_pattern
+          (identifier)
+          (record_pattern
+            (identifier)
+            (field_pattern
+              (identifier))
+            (field_pattern
+              (identifier)
+              (wildcard_pattern))))
+        (identifier)
+        (block
+          (return_statement
+            (integer_literal))))
+      (let_declaration
+        (variant_pattern
+          (identifier)
+          (identifier))
+        (if_expression
+          (binary_expression
+            (identifier)
+            (integer_literal))
+          (block
+            (expression_statement
+              (identifier)))
+          (else_clause
+            (block
+              (expression_statement
+                (identifier)))))
+        (block
+          (return_statement
+            (integer_literal))))
+      (expression_statement
+        (binary_expression
+          (identifier)
+          (identifier))))))

@@ -577,7 +577,7 @@ module.exports = grammar({
       field('body', $._statement),
     ),
 
-    // SLet / SLetPat: `let`, `let mut` (docs/compiler.md, "C8.6") or the deprecated `var`.
+    // SLet / SLetPat (with an `else` block: a refutable pattern, E0120 unless the block diverges): `let`, `let mut` (docs/compiler.md, "C8.6") or the deprecated `var`.
     // `mut` is a contextual word: `let mut = 1` declares a variable named `mut`.
     let_declaration: $ => seq(
       choice(
@@ -593,10 +593,13 @@ module.exports = grammar({
           field('name', $.identifier),
           optional(seq(':', field('type', $._type))),
         ),
-        field('pattern', choice($.tuple_pattern, $.parenthesized_pattern)),
+        field('pattern', choice($.tuple_pattern, $.parenthesized_pattern, $.variant_pattern, $.record_pattern)),
       ),
       '=',
       field('value', $._expression),
+      // `let PAT = e else { ... }`: a refutable pattern; the compiler folds the statements after
+      // it into the match arm (docs/compiler.md, "C8.71")
+      optional(seq('else', field('alternative', $.block))),
     ),
 
     mutable_specifier: _ => 'mut',
@@ -896,12 +899,14 @@ module.exports = grammar({
     ),
 
     // EIf; `if let` (desugared to a two-arm EMatch by the compiler) has a let_condition
-    if_expression: $ => seq(
+    // (right-associative: in `let P = if c { a } else { b } else { r }` the first `else` is the
+    // `if`'s, as in the compiler)
+    if_expression: $ => prec.right(seq(
       'if',
       field('condition', choice($._expression, $.let_condition)),
       field('consequence', $.block),
       optional(field('alternative', $.else_clause)),
-    ),
+    )),
 
     // EIf d=1: only the branch its condition selects is checked
     comptime_if_expression: $ => seq('comptime', $.if_expression),

@@ -7,6 +7,9 @@ before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 
 ## Unreleased (for Eider 0.7)
 
+- `let PATTERN = e else { ... }` (eider-lang #106, C8.71): `let_declaration` takes a `variant_pattern` or
+  `record_pattern` (as well as a tuple) and an optional `alternative` block. `if_expression` is right
+  associative, so in `let P = if c { a } else { b } else { r }` the first `else` is the `if`'s.
 - Type arguments written at a call, `f[T](x)` (eider-lang #149, C8.66): `call_expression` has an
   optional `type_arguments` field. `f[T](x)` and the index `f[i]` start alike; the parser settles it
   at the `(` (GLR conflict with `prec.dynamic`), so `xs[i]` still parses as an `index_expression`.
