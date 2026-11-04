@@ -7,6 +7,8 @@ before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 
 ## Unreleased (for Eider 0.7)
 
+- List literals `List[a, b]` (eider-lang #49, C8.73): a `list_expression`, whose opening token is `List[` (so
+  `List.new()` and the type `List[i32]` are unchanged); folds and indents follow.
 - `let PATTERN = e else { ... }` (eider-lang #106, C8.71): `let_declaration` takes a `variant_pattern` or
   `record_pattern` (as well as a tuple) and an optional `alternative` block. `if_expression` is right
   associative, so in `let P = if c { a } else { b } else { r }` the first `else` is the `if`'s.

@@ -695,3 +695,72 @@ fn main() {
             (identifier))
           (field_identifier)
           (arguments))))))
+
+================================================================================
+List literals
+================================================================================
+
+fn f(x: i32) -> List[i32] {
+    let a = List[1, 2, x]
+    let b: List[i32] = List[]
+    let c = List.new()
+    let d = List[
+        List[1],
+        List[2,],
+    ]
+    List[if x > 0 { 1 } else { 2 }]
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_identifier)))
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (type_identifier)))
+    (block
+      (let_declaration
+        (identifier)
+        (list_expression
+          (integer_literal)
+          (integer_literal)
+          (identifier)))
+      (let_declaration
+        (identifier)
+        (generic_type
+          (type_identifier)
+          (type_arguments
+            (type_identifier)))
+        (list_expression))
+      (let_declaration
+        (identifier)
+        (method_call_expression
+          (identifier)
+          (field_identifier)
+          (arguments)))
+      (let_declaration
+        (identifier)
+        (list_expression
+          (list_expression
+            (integer_literal))
+          (list_expression
+            (integer_literal))))
+      (expression_statement
+        (list_expression
+          (if_expression
+            (binary_expression
+              (identifier)
+              (integer_literal))
+            (block
+              (expression_statement
+                (integer_literal)))
+            (else_clause
+              (block
+                (expression_statement
+                  (integer_literal))))))))))

@@ -76,6 +76,10 @@
         "named": true
       },
       {
+        "type": "list_expression",
+        "named": true
+      },
+      {
         "type": "match_expression",
         "named": true
       },
@@ -2256,6 +2260,21 @@
     }
   },
   {
+    "type": "list_expression",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "_expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "match_arm",
     "named": true,
     "fields": {
@@ -3566,6 +3585,10 @@
   },
   {
     "type": "@",
+    "named": false
+  },
+  {
+    "type": "List[",
     "named": false
   },
   {

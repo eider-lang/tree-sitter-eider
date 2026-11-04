@@ -697,6 +697,7 @@ module.exports = grammar({
       $.index_expression,
       $.cast_expression,
       $.array_expression,
+      $.list_expression,
       $.repeat_expression,
       $.tuple_expression,
       $.parenthesized_expression,
@@ -822,6 +823,10 @@ module.exports = grammar({
 
     // EArray
     array_expression: $ => seq('[', commaSep($._expression), ']'),
+
+    // EArray e=1: `List[a, b]`, a List literal (docs/compiler.md, "C8.73"). `List[` is one token
+    // so that `List.new()` and the type `List[i32]` stay an identifier and a type.
+    list_expression: $ => seq(alias(token(prec(2, 'List[')), 'List['), commaSep($._expression), ']'),
 
     // ERepeat
     repeat_expression: $ => seq(

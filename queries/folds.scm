@@ -14,6 +14,7 @@
   (arguments)
   (parameters)
   (array_expression)
+  (list_expression)
   (tuple_expression)
   (block_comment)
   (import_group)

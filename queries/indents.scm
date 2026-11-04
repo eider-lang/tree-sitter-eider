@@ -6,6 +6,7 @@
   (arguments)
   (parameters)
   (array_expression)
+  (list_expression)
   (tuple_expression)
   (type_arguments)
   (type_parameters)
