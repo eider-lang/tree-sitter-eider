@@ -5,6 +5,10 @@ always the toolchain's (eider-lang's `VERSION`, the language it parses), its PAT
 before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 `docs/site/tooling/releases.md`.
 
+## 0.7.1 (unreleased)
+
+- Type arguments on method calls, `x.f[T]()` and `Type.f[T]()` (eider-lang #197).
+
 ## 0.7.0
 
 For Eider 0.7 (`eider = "0.7"`). The grammar follows the syntax added in 0.7: named and default arguments, `List[...]`

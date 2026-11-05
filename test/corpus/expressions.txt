@@ -823,3 +823,57 @@ fn open(path: str, retries: i32 = 3, scale: f64 = -1.5) -> bool {
               (identifier)
               (inout_argument
                 (identifier)))))))))
+
+================================================================================
+Method calls with type arguments written out
+================================================================================
+
+fn main() {
+    let a = m.conv[i64]()
+    let b = Stack.new[i32]()
+    let c = x.items[i]
+    let d = x.f[T](1).len()
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (method_call_expression
+          (identifier)
+          (field_identifier)
+          (type_arguments
+            (type_identifier))
+          (arguments)))
+      (let_declaration
+        (identifier)
+        (method_call_expression
+          (identifier)
+          (field_identifier)
+          (type_arguments
+            (type_identifier))
+          (arguments)))
+      (let_declaration
+        (identifier)
+        (index_expression
+          (field_expression
+            (identifier)
+            (field_identifier))
+          (identifier)))
+      (let_declaration
+        (identifier)
+        (method_call_expression
+          (method_call_expression
+            (identifier)
+            (field_identifier)
+            (type_arguments
+              (type_identifier))
+            (arguments
+              (integer_literal)))
+          (field_identifier)
+          (arguments))))))

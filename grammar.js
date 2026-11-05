@@ -129,6 +129,7 @@ module.exports = grammar({
     [$.module_path],
     [$.comptime_modifier, $.comptime_if_expression],
     [$._expression, $.call_expression],
+    [$.field_expression, $.method_call_expression],
   ],
 
   rules: {
@@ -765,12 +766,22 @@ module.exports = grammar({
     ),
 
     // EMethod
-    method_call_expression: $ => prec(PREC.postfix, seq(
-      field('receiver', $._expression),
-      '.',
-      field('method', choice(fieldId($), $.integer_literal)),
-      field('arguments', $.arguments),
-    )),
+    // with type arguments written out (`x.f[T](y)`, `Type.f[T]()`, 0.7.1)
+    method_call_expression: $ => choice(
+      prec(PREC.postfix, seq(
+        field('receiver', $._expression),
+        '.',
+        field('method', choice(fieldId($), $.integer_literal)),
+        field('arguments', $.arguments),
+      )),
+      prec.dynamic(1, prec(PREC.postfix, seq(
+        field('receiver', $._expression),
+        '.',
+        field('method', choice(fieldId($), $.integer_literal)),
+        field('type_arguments', $.type_arguments),
+        field('arguments', $.arguments),
+      ))),
+    ),
 
     // EField (`.name` or a tuple position `.0`)
     field_expression: $ => prec(PREC.postfix, seq(
