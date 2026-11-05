@@ -1,0 +1,4 @@
+{
+  "keywords": ["fn", "type", "let", "var", "if", "else", "while", "for", "in", "return", "match", "true", "false", "uses", "test", "assert", "inout", "as", "const", "module", "break", "continue", "null", "import", "trait", "impl", "pub", "comptime", "extern", "export", "unsafe"],
+  "primitives": ["i32", "i64", "u8", "u32", "u64", "i16", "u16", "usize", "f32", "f64", "bool", "str"]
+}

@@ -51,6 +51,10 @@ eider=$(cd "$dir" 2>/dev/null && pwd -P) || {
   exit 2
 }
 [ -f "$eider/core/prelude.ei" ] || { echo "check-eider-lang: $eider is neither an eider-lang checkout nor an Eider toolchain (no core/prelude.ei)" >&2; exit 2; }
+# the keywords and primitive types are the compiler's (scripts/gen-lexicon.sh)
+if [ -f "$eider/compiler/intern.ei" ]; then
+  sh "$here/scripts/gen-lexicon.sh" --check "$eider" || exit 1
+fi
 
 if command -v tree-sitter >/dev/null 2>&1 && tree-sitter --version >/dev/null 2>&1; then
   ts=tree-sitter

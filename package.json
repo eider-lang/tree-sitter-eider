@@ -12,6 +12,7 @@
   ],
   "files": [
     "grammar.js",
+    "lexicon.json",
     "tree-sitter.json",
     "src/**",
     "queries/*"
@@ -22,6 +23,7 @@
     "test": "tree-sitter test",
     "check-repo": "scripts/check-repo.sh",
     "check-eider-lang": "scripts/check-eider-lang.sh",
+    "gen-lexicon": "scripts/gen-lexicon.sh",
     "check-version": "scripts/version.sh check"
   },
   "devDependencies": {

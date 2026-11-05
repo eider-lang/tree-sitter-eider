@@ -8,6 +8,11 @@ before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 ## 0.7.1 (unreleased)
 
 - Type arguments on method calls, `x.f[T]()` and `Type.f[T]()` (eider-lang #197).
+- The lexicon is generated from the compiler's (eider-lang #150): `scripts/gen-lexicon.sh` writes `lexicon.json` (the
+  keywords of compiler/intern.ei, which grammar.js reads, and the primitive types of compiler/types.ei) and the
+  primitive types of `queries/highlights.scm` (`i8`, `i128`, `u128` and `isize`, which the language does not have,
+  are gone); `--check` fails when either is stale and runs in `scripts/check-eider-lang.sh`. The rules are not
+  generated: the compiler's parser is hand-written recursive descent with no declarative grammar to generate from.
 
 ## 0.7.0
 

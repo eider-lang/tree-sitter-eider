@@ -85,7 +85,13 @@ npx tree-sitter parse FILE.ei
 npx tree-sitter highlight -p . FILE.ei
 scripts/check-eider-lang.sh [path/to/eider-lang or toolchain]
 scripts/check-repo.sh [path/to/eider-lang]
+scripts/gen-lexicon.sh [--check] [path/to/eider-lang or toolchain]
 ```
+
+`scripts/gen-lexicon.sh` writes `lexicon.json` (the keywords, which `grammar.js` reads) and the primitive types
+of `queries/highlights.scm` from the compiler's own tables (`compiler/intern.ei`, `compiler/types.ei`);
+`--check` fails when they differ, and `scripts/check-eider-lang.sh` runs it. The grammar's rules are not generated:
+the compiler's parser is hand-written recursive descent, so there is no declarative grammar to derive them from.
 
 Without `npm install`, `npx tree-sitter-cli@0.27.1 <command>` does the same.
 

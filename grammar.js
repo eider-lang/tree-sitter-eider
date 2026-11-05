@@ -80,12 +80,8 @@ function fieldId($) {
 // intern.ei's keywords (ids 0..30): never identifiers. `self` and `_` are ordinary names.
 // (`null` is a keyword too but appears in no rule, and reserved words must be tokens of
 // the grammar, so here it lexes as an identifier; the compiler rejects it with E0402.)
-const KEYWORDS = [
-  'fn', 'type', 'let', 'var', 'if', 'else', 'while', 'for', 'in', 'return', 'match',
-  'true', 'false', 'uses', 'test', 'assert', 'inout', 'as', 'const', 'module', 'break',
-  'continue', 'import', 'trait', 'impl', 'pub', 'comptime', 'extern', 'export',
-  'unsafe',
-];
+// (generated: scripts/gen-lexicon.sh writes lexicon.json from compiler/intern.ei; `--check` says when it is stale)
+const KEYWORDS = require('./lexicon.json').keywords.filter((k) => k !== 'null');
 
 module.exports = grammar({
   name: 'eider',
