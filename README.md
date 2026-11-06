@@ -23,7 +23,7 @@ readable versions of the AST kinds (`IFn` → `function_declaration`, `EMethod` 
   `const` / `comptime`, `test "name" { }`.
 - **Types**: names, `alias.Name`, `std.bytes.Buf`, `Name[A, B]`, `[T; n]`, `()`, `(A, B)`, `(A,)`, `(A)`,
   `fn(A, inout B) -> R`.
-- **Statements**: `let`, `let mut` and the deprecated `var` (with a type or a tuple pattern;
+- **Statements**: `let` and `let mut` (with a type or a tuple pattern;
   `let mut = 1` names a variable `mut`), `=` `+=` `-=` `*=` `/=` `%=` `&=` `|=` `^=` `<<=`
   `>>=`, `while`, `while let`, `for x in a..b`, `for x in xs`, `for (k, v) in m`, labeled
   loops (`rows: for ...`), `return`, `break [label]`, `continue [label]`,

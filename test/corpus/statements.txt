@@ -1,11 +1,11 @@
 ============================================================
-Let and var
+Let and let mut
 ============================================================
 
 fn f() {
-    let a = 1; var b: i32 = 2
+    let a = 1; let mut b: i32 = 2
     let (c, (d, _)) = (3, (4, 5))
-    var (e, f) =
+    let (mut e, mut f) =
         (6, 7)
     let _ = g()
 }
@@ -37,10 +37,13 @@ fn f() {
             (integer_literal)
             (integer_literal))))
       (let_declaration
-        (mutable_specifier)
         (tuple_pattern
-          (identifier)
-          (identifier))
+          (mut_pattern
+            (mutable_specifier)
+            (identifier))
+          (mut_pattern
+            (mutable_specifier)
+            (identifier)))
         (tuple_expression
           (integer_literal)
           (integer_literal)))
@@ -319,3 +322,25 @@ fn f(o: Option[i32], r: Result[P, str]) -> i32 {
         (binary_expression
           (identifier)
           (identifier))))))
+
+============================================================
+`var` is an ordinary name (the keyword was removed in Eider 0.7.5)
+============================================================
+
+fn f() {
+    let var = var(1)
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (call_expression
+          (identifier)
+          (arguments
+            (integer_literal)))))))

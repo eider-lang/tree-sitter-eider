@@ -576,13 +576,11 @@ module.exports = grammar({
       field('body', $._statement),
     ),
 
-    // SLet / SLetPat (with an `else` block: a refutable pattern, E0120 unless the block diverges): `let`, `let mut` (docs/compiler.md, "C8.6") or the deprecated `var`.
+    // SLet / SLetPat (with an `else` block: a refutable pattern, E0120 unless the block diverges): `let` or `let mut` (docs/compiler.md, "C8.6"; `var`, the old spelling of `let mut`, was removed in 0.7.5 and is an ordinary name).
     // `mut` is a contextual word: `let mut = 1` declares a variable named `mut`.
     let_declaration: $ => seq(
-      choice(
-        seq('let', optional($.mutable_specifier)),
-        alias('var', $.mutable_specifier),
-      ),
+      'let',
+      optional($.mutable_specifier),
       choice(
         seq(
           field('name', alias('mut', $.identifier)),

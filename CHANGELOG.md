@@ -5,6 +5,12 @@ always the toolchain's (eider-lang's `VERSION`, the language it parses), its PAT
 before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 `docs/site/tooling/releases.md`.
 
+## Unreleased
+
+- `var` is gone from the grammar (eider-lang #2): the compiler removed the keyword (0.7.5), so `var` is an ordinary
+  identifier here too and `let_declaration` is `let` with an optional `mut`. `lexicon.json` is regenerated (30
+  keywords) and the corpus no longer uses `var`.
+
 ## 0.7.1
 
 - Type arguments on method calls, `x.f[T]()` and `Type.f[T]()` (eider-lang #197).
