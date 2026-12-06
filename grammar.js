@@ -167,6 +167,14 @@ module.exports = grammar({
           field('path', $.string_literal),
           optional(seq('as', field('alias', $.identifier))),
         ),
+        // a generated module (eider-lang #227, "C8.106"): `import name = comptime expr`, the
+        // expression being the module's source text
+        seq(
+          field('alias', $.identifier),
+          '=',
+          $.comptime_modifier,
+          field('value', $._expression),
+        ),
         seq(
           field('path', $.module_path),
           optional(choice(
@@ -189,7 +197,9 @@ module.exports = grammar({
       optional(seq('as', field('alias', $.identifier))),
     ),
 
-    visibility_modifier: _ => 'pub',
+    // `pub`, or `pub(pkg)`: visible in the package's own modules only (eider-lang #112).
+    // `pkg` is a word only there.
+    visibility_modifier: _ => seq('pub', optional(seq('(', 'pkg', ')'))),
 
     // IType: a record (`{ fields }`) or a sum type (`| Variant(...)`)
     type_declaration: $ => seq(
@@ -208,8 +218,20 @@ module.exports = grammar({
       field('name', typeId($)),
       optional(field('type_parameters', $.type_parameters)),
       '=',
-      field('type', $._type),
+      choice(
+        field('type', $._type),
+        // `type A = distinct`: an alias of a type named `distinct`
+        field('type', alias('distinct', $.type_identifier)),
+        // `type Metres = distinct i64` (eider-lang #111, "C8.102"): a type of its own with the
+        // base's representation. `distinct` is a word only here, before a type name.
+        seq(
+          $.distinct_modifier,
+          field('type', choice(typeId($), $.scoped_type_identifier, $.generic_type)),
+        ),
+      ),
     ),
+
+    distinct_modifier: _ => 'distinct',
 
     // A group of attributes: `@[json(name = "id", skip), validate(min = 1)]`, the only form
     // (docs/compiler.md, "C8.60"). It goes inline before an item, field, variant or parameter,
@@ -383,7 +405,15 @@ module.exports = grammar({
       repeat(seq(',', $.capability)),
     ),
 
-    capability: $ => $.identifier,
+    // Cap: `io`, a type parameter `R` (every method of its implementation), or one method of
+    // it, `R.read`, `Self.read` (eider-lang #224, "C8.101"). The dotted form is a declaration's
+    // only; a fn type's capabilities are plain names.
+    capability: $ => choice(
+      $.identifier,
+      seq(field('type', typeId($)), '.', field('method', fieldId($))),
+    ),
+
+    _plain_capability: $ => $.identifier,
 
     // ITrait
     trait_declaration: $ => seq(
@@ -526,8 +556,8 @@ module.exports = grammar({
     // `fn() -> T uses io + E`: the capabilities a fn type carries (C8.46)
     function_type_uses: $ => prec.right(seq(
       'uses',
-      $.capability,
-      repeat(seq('+', $.capability)),
+      alias($._plain_capability, $.capability),
+      repeat(seq('+', alias($._plain_capability, $.capability))),
     )),
 
     // `fn(inout T) -> R` (docs/compiler.md, "C8.7")

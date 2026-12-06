@@ -49,6 +49,17 @@
 
 (capability) @attribute
 
+; `uses R.read`, `uses Self.read` (eider-lang #224): a type and one of its methods
+(capability
+  type: (type_identifier) @type)
+
+((capability
+  type: (type_identifier) @type.builtin)
+  (#eq? @type.builtin "Self"))
+
+(capability
+  method: (field_identifier) @function.method)
+
 (module_declaration
   name: (identifier) @module)
 
@@ -298,6 +309,7 @@
   (visibility_modifier)
   (inout_modifier)
   (comptime_modifier)
+  (distinct_modifier)
   "extern"
   "export"
   "unsafe"

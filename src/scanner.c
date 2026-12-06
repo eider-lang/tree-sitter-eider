@@ -209,45 +209,28 @@ static bool scan_raw(TSLexer *lexer) {
 }
 
 /* Inside a `"""` string: text up to a `{`, `}`, `\` or the closing line, or the closing
-   `"""` itself (with the line break and indentation before it). */
+   `"""` itself (with the line break and indentation before it). A text token is never
+   empty: an empty one would be returned again at the same place, without end. */
 static bool scan_ml(TSLexer *lexer, const bool *valid_symbols) {
-  bool any = false;
-  if (lexer->get_column(lexer) == 0) {
-    /* the first line of text may be the closing one */
-    while (is_hspace(lexer->lookahead)) advance(lexer);
-    if (lexer->lookahead == '"') {
-      advance(lexer);
-      if (lexer->lookahead == '"') {
-        advance(lexer);
-        if (lexer->lookahead == '"' && valid_symbols[ML_END]) {
-          advance(lexer);
-          lexer->mark_end(lexer);
-          lexer->result_symbol = ML_END;
-          return true;
-        }
-      }
-    }
-    any = true;
-  }
+  bool has = false; /* the token has text */
+  bool line_start = lexer->get_column(lexer) == 0;
+  bool after_break = false; /* a line break was read on the way to this line */
   for (;;) {
-    int32_t c = lexer->lookahead;
-    if (lexer->eof(lexer) || c == '{' || c == '}' || c == '\\') {
-      if (!any || !valid_symbols[ML_CONTENT]) return false;
-      lexer->mark_end(lexer);
-      lexer->result_symbol = ML_CONTENT;
-      return true;
-    }
-    if (c == '\n') {
-      lexer->mark_end(lexer);
-      advance(lexer);
-      while (is_hspace(lexer->lookahead)) advance(lexer);
+    if (line_start) {
+      /* the closing line: indentation, then `"""` */
+      bool moved = false;
+      while (is_hspace(lexer->lookahead)) {
+        advance(lexer);
+        moved = true;
+      }
       unsigned q = 0;
       while (q < 3 && lexer->lookahead == '"') {
         advance(lexer);
         q++;
       }
       if (q == 3) {
-        if (any) {
+        if (has) {
+          /* the text before this line (its end is marked, before the line break) */
           if (!valid_symbols[ML_CONTENT]) return false;
           lexer->result_symbol = ML_CONTENT;
           return true;
@@ -257,11 +240,28 @@ static bool scan_ml(TSLexer *lexer, const bool *valid_symbols) {
         lexer->result_symbol = ML_END;
         return true;
       }
-      any = true;
+      /* not the closing line: the line break before it and what was read of it are text */
+      if (after_break || moved || q > 0) has = true;
+      after_break = false;
+      line_start = false;
+    }
+    int32_t c = lexer->lookahead;
+    if (lexer->eof(lexer) || c == '{' || c == '}' || c == '\\') {
+      if (!has || !valid_symbols[ML_CONTENT]) return false;
+      lexer->mark_end(lexer);
+      lexer->result_symbol = ML_CONTENT;
+      return true;
+    }
+    if (c == '\n') {
+      /* the text ends here if the next line closes the string */
+      lexer->mark_end(lexer);
+      advance(lexer);
+      line_start = true;
+      after_break = true;
       continue;
     }
     advance(lexer);
-    any = true;
+    has = true;
   }
 }
 

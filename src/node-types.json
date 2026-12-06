@@ -963,10 +963,31 @@
   {
     "type": "capability",
     "named": true,
-    "fields": {},
+    "fields": {
+      "method": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "field_identifier",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "type_identifier",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": false,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "identifier",
@@ -1190,6 +1211,11 @@
         ]
       }
     }
+  },
+  {
+    "type": "distinct_modifier",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "dyn_type",
@@ -1866,7 +1892,7 @@
       },
       "path": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "module_path",
@@ -1877,7 +1903,27 @@
             "named": true
           }
         ]
+      },
+      "value": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "comptime_modifier",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -3125,9 +3171,13 @@
       }
     },
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "distinct_modifier",
+          "named": true
+        },
         {
           "type": "visibility_modifier",
           "named": true
@@ -3448,6 +3498,11 @@
     }
   },
   {
+    "type": "visibility_modifier",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "while_statement",
     "named": true,
     "fields": {
@@ -3703,6 +3758,10 @@
     "named": true
   },
   {
+    "type": "distinct",
+    "named": false
+  },
+  {
     "type": "dyn",
     "named": false
   },
@@ -3812,6 +3871,14 @@
     "named": false
   },
   {
+    "type": "pkg",
+    "named": false
+  },
+  {
+    "type": "pub",
+    "named": false
+  },
+  {
     "type": "raw_string_literal",
     "named": true
   },
@@ -3862,10 +3929,6 @@
   {
     "type": "variants",
     "named": false
-  },
-  {
-    "type": "visibility_modifier",
-    "named": true
   },
   {
     "type": "while",

@@ -1,0 +1,455 @@
+============================================================
+pub(pkg) visibility (eider-lang #112)
+============================================================
+
+pub(pkg) type Scale = { by: i64 }
+pub(pkg) const BASE: i64 = 10
+pub(pkg) fn scaled(s: Scale, n: i64) -> i64 { s.by * n + BASE }
+pub(pkg) trait Shape { fn area(self) -> i64 }
+pub(pkg) attr unit { name: str = "" }
+pub(pkg) unsafe fn poke() {}
+pub(pkg) extern "c" fn getpid() -> i32
+
+------------------------------------------------------------
+
+(source_file
+  (type_declaration
+    (visibility_modifier)
+    name: (type_identifier)
+    body: (record_body
+      (field_declaration
+        name: (field_identifier)
+        type: (type_identifier))))
+  (const_declaration
+    (visibility_modifier)
+    name: (identifier)
+    type: (type_identifier)
+    value: (integer_literal))
+  (function_declaration
+    (visibility_modifier)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_identifier))
+      (parameter
+        name: (identifier)
+        type: (type_identifier)))
+    return_type: (type_identifier)
+    body: (block
+      (expression_statement
+        (binary_expression
+          left: (binary_expression
+            left: (field_expression
+              value: (identifier)
+              field: (field_identifier))
+            right: (identifier))
+          right: (identifier)))))
+  (trait_declaration
+    (visibility_modifier)
+    name: (type_identifier)
+    body: (declaration_list
+      (function_signature
+        name: (identifier)
+        parameters: (parameters
+          (parameter
+            name: (self)))
+        return_type: (type_identifier))))
+  (attr_declaration
+    (visibility_modifier)
+    name: (type_identifier)
+    body: (attr_body
+      (attr_key
+        name: (field_identifier)
+        type: (type_identifier)
+        default: (string_literal))))
+  (function_declaration
+    (visibility_modifier)
+    (function_modifier)
+    name: (identifier)
+    parameters: (parameters)
+    body: (block))
+  (function_signature
+    (visibility_modifier)
+    (function_modifier
+      (extern_modifier
+        abi: (string_literal
+          (string_content))))
+    name: (identifier)
+    parameters: (parameters)
+    return_type: (type_identifier)))
+
+============================================================
+pkg stays a name
+============================================================
+
+fn pkg(pkg: i32) -> i32 { pkg }
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_identifier)))
+    return_type: (type_identifier)
+    body: (block
+      (expression_statement
+        (identifier)))))
+
+============================================================
+Distinct types (eider-lang #111)
+============================================================
+
+type Metres = distinct i64
+pub type Ratio = distinct f64
+pub(pkg) type UserId = distinct u64
+type Id = distinct ids.Raw
+
+------------------------------------------------------------
+
+(source_file
+  (type_alias_declaration
+    name: (type_identifier)
+    (distinct_modifier)
+    type: (type_identifier))
+  (type_alias_declaration
+    (visibility_modifier)
+    name: (type_identifier)
+    (distinct_modifier)
+    type: (type_identifier))
+  (type_alias_declaration
+    (visibility_modifier)
+    name: (type_identifier)
+    (distinct_modifier)
+    type: (type_identifier))
+  (type_alias_declaration
+    name: (type_identifier)
+    (distinct_modifier)
+    type: (scoped_type_identifier
+      path: (identifier)
+      name: (type_identifier))))
+
+============================================================
+distinct stays a name
+============================================================
+
+type A = distinct
+type B = sets.distinct
+
+fn f(distinct: i32) -> i32 {
+    let n = distinct
+    n
+}
+
+------------------------------------------------------------
+
+(source_file
+  (type_alias_declaration
+    name: (type_identifier)
+    type: (type_identifier))
+  (type_alias_declaration
+    name: (type_identifier)
+    type: (scoped_type_identifier
+      path: (identifier)
+      name: (type_identifier)))
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_identifier)))
+    return_type: (type_identifier)
+    body: (block
+      (let_declaration
+        name: (identifier)
+        value: (identifier))
+      (expression_statement
+        (identifier)))))
+
+============================================================
+Capabilities that name a type or a method (eider-lang #224)
+============================================================
+
+fn drain[R: Reader](inout r: R) -> i64 uses R.read { r.read() }
+fn all[R: Reader](inout r: R) uses R, io, R.close {}
+
+trait Reader {
+    fn read(inout self) -> i64
+    fn twice(inout self) -> i64 uses Self.read { self.read() + self.read() }
+    fn later(inout self) -> i64
+        uses Self.read
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    type_parameters: (type_parameters
+      (type_parameter
+        name: (type_identifier)
+        bounds: (trait_bounds
+          (type_identifier))))
+    parameters: (parameters
+      (parameter
+        (inout_modifier)
+        name: (identifier)
+        type: (type_identifier)))
+    return_type: (type_identifier)
+    capabilities: (uses_clause
+      (capability
+        type: (type_identifier)
+        method: (field_identifier)))
+    body: (block
+      (expression_statement
+        (method_call_expression
+          receiver: (identifier)
+          method: (field_identifier)
+          arguments: (arguments)))))
+  (function_declaration
+    name: (identifier)
+    type_parameters: (type_parameters
+      (type_parameter
+        name: (type_identifier)
+        bounds: (trait_bounds
+          (type_identifier))))
+    parameters: (parameters
+      (parameter
+        (inout_modifier)
+        name: (identifier)
+        type: (type_identifier)))
+    capabilities: (uses_clause
+      (capability
+        (identifier))
+      (capability
+        (identifier))
+      (capability
+        type: (type_identifier)
+        method: (field_identifier)))
+    body: (block))
+  (trait_declaration
+    name: (type_identifier)
+    body: (declaration_list
+      (function_signature
+        name: (identifier)
+        parameters: (parameters
+          (parameter
+            (inout_modifier)
+            name: (self)))
+        return_type: (type_identifier))
+      (function_declaration
+        name: (identifier)
+        parameters: (parameters
+          (parameter
+            (inout_modifier)
+            name: (self)))
+        return_type: (type_identifier)
+        capabilities: (uses_clause
+          (capability
+            type: (type_identifier)
+            method: (field_identifier)))
+        body: (block
+          (expression_statement
+            (binary_expression
+              left: (method_call_expression
+                receiver: (self)
+                method: (field_identifier)
+                arguments: (arguments))
+              right: (method_call_expression
+                receiver: (self)
+                method: (field_identifier)
+                arguments: (arguments))))))
+      (function_signature
+        name: (identifier)
+        parameters: (parameters
+          (parameter
+            (inout_modifier)
+            name: (self)))
+        return_type: (type_identifier)
+        capabilities: (uses_clause
+          (capability
+            type: (type_identifier)
+            method: (field_identifier)))))))
+
+============================================================
+0.9 attributes and comptime constants are ordinary syntax
+============================================================
+
+@[track_caller]
+pub fn assert_eq(a: i64, b: i64) { assert a == b }
+
+type Settings = {
+    @[config(default = "4")] workers: i64
+    @[config(name = "http.port")] port: i64
+    @[check(min = 1, format = "email")] mail: String
+}
+
+attr check {
+    @[key(values = "email, url", on = "text")] format: str = ""
+}
+
+@[derive(Arbitrary)]
+type Order = { id: i64 }
+
+const SCHEMA: List[Table] = comptime parse(embed("schema.sql"))
+const N: usize = comptime SCHEMA.len()
+
+------------------------------------------------------------
+
+(source_file
+  (attribute_list
+    (attribute
+      name: (identifier)))
+  (function_declaration
+    (visibility_modifier)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_identifier))
+      (parameter
+        name: (identifier)
+        type: (type_identifier)))
+    body: (block
+      (assert_statement
+        condition: (binary_expression
+          left: (identifier)
+          right: (identifier)))))
+  (type_declaration
+    name: (type_identifier)
+    body: (record_body
+      (attribute_list
+        (attribute
+          name: (identifier)
+          arguments: (attribute_arguments
+            (attribute_argument
+              key: (field_identifier)
+              value: (string_literal
+                (string_content))))))
+      (field_declaration
+        name: (field_identifier)
+        type: (type_identifier))
+      (attribute_list
+        (attribute
+          name: (identifier)
+          arguments: (attribute_arguments
+            (attribute_argument
+              key: (field_identifier)
+              value: (string_literal
+                (string_content))))))
+      (field_declaration
+        name: (field_identifier)
+        type: (type_identifier))
+      (attribute_list
+        (attribute
+          name: (identifier)
+          arguments: (attribute_arguments
+            (attribute_argument
+              key: (field_identifier)
+              value: (integer_literal))
+            (attribute_argument
+              key: (field_identifier)
+              value: (string_literal
+                (string_content))))))
+      (field_declaration
+        name: (field_identifier)
+        type: (type_identifier))))
+  (attr_declaration
+    name: (type_identifier)
+    body: (attr_body
+      (attribute_list
+        (attribute
+          name: (identifier)
+          arguments: (attribute_arguments
+            (attribute_argument
+              key: (field_identifier)
+              value: (string_literal
+                (string_content)))
+            (attribute_argument
+              key: (field_identifier)
+              value: (string_literal
+                (string_content))))))
+      (attr_key
+        name: (field_identifier)
+        type: (type_identifier)
+        default: (string_literal))))
+  (attribute_list
+    (attribute
+      name: (identifier)
+      arguments: (attribute_arguments
+        (attribute_argument
+          key: (field_identifier)))))
+  (type_declaration
+    name: (type_identifier)
+    body: (record_body
+      (field_declaration
+        name: (field_identifier)
+        type: (type_identifier))))
+  (const_declaration
+    name: (identifier)
+    type: (generic_type
+      type: (type_identifier)
+      type_arguments: (type_arguments
+        (type_identifier)))
+    (comptime_modifier)
+    value: (call_expression
+      function: (identifier)
+      arguments: (arguments
+        (call_expression
+          function: (identifier)
+          arguments: (arguments
+            (string_literal
+              (string_content)))))))
+  (const_declaration
+    name: (identifier)
+    type: (type_identifier)
+    (comptime_modifier)
+    value: (method_call_expression
+      receiver: (identifier)
+      method: (field_identifier)
+      arguments: (arguments))))
+
+============================================================
+A generated module (eider-lang #227)
+============================================================
+
+import std.strings
+import users = comptime gen(embed("users.txt"))
+
+fn total(r: users.Row) -> i64 { r.id }
+
+------------------------------------------------------------
+
+(source_file
+  (import_declaration
+    path: (module_path
+      (identifier)
+      (identifier)))
+  (import_declaration
+    alias: (identifier)
+    (comptime_modifier)
+    value: (call_expression
+      function: (identifier)
+      arguments: (arguments
+        (call_expression
+          function: (identifier)
+          arguments: (arguments
+            (string_literal
+              (string_content)))))))
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (scoped_type_identifier
+          path: (identifier)
+          name: (type_identifier))))
+    return_type: (type_identifier)
+    body: (block
+      (expression_statement
+        (field_expression
+          value: (identifier)
+          field: (field_identifier))))))

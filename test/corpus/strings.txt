@@ -120,3 +120,46 @@ fn f() {
               (multiline_string_literal)
               (field_identifier)
               (arguments))))))))
+
+============================================================
+Multi-line strings: blank lines, and braces at the start of a line
+============================================================
+
+fn main() {
+    let a = """
+        a
+
+        """
+    let b = """
+
+    """
+    let c = """
+{x}
+  b{{
+}}
+"""
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters)
+    body: (block
+      (let_declaration
+        name: (identifier)
+        value: (multiline_string_literal
+          (string_content)))
+      (let_declaration
+        name: (identifier)
+        value: (multiline_string_literal))
+      (let_declaration
+        name: (identifier)
+        value: (multiline_string_literal
+          (interpolation
+            value: (identifier))
+          (string_content)
+          (brace_escape)
+          (string_content)
+          (brace_escape))))))
