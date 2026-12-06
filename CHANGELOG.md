@@ -5,7 +5,7 @@ always the toolchain's (eider-lang's `VERSION`, the language it parses), its PAT
 before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 `docs/site/tooling/releases.md`.
 
-## Unreleased (0.9.0)
+## 0.9.0
 
 For Eider 0.9. The grammar follows the syntax added in 0.9.
 
