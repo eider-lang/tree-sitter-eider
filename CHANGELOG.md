@@ -5,6 +5,34 @@ always the toolchain's (eider-lang's `VERSION`, the language it parses), its PAT
 before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 `docs/site/tooling/releases.md`.
 
+## Unreleased (0.9.0)
+
+For Eider 0.9. The grammar follows the syntax added in 0.9.
+
+- `pub(pkg)` (eider-lang #112): a `visibility_modifier` is `pub` or `pub(pkg)`. `pkg` is a word only there;
+  `pub(crate)` is an error, as in the compiler.
+- Distinct types (eider-lang #111): `type Metres = distinct i64` is a `type_alias_declaration` with a
+  `distinct_modifier` before its `type`. `distinct` is a word only there: `type A = distinct` and a variable named
+  `distinct` still parse. Highlighted as `@keyword.modifier`.
+- Capabilities that name a type or a method (eider-lang #224): a `capability` of a declaration's `uses` is a name
+  (`io`, `R`) or `type: (type_identifier)` `.` `method: (field_identifier)` (`R.read`, `Self.read`). A fn type's
+  capabilities stay plain names. Highlights mark the type and the method.
+- Generated modules (eider-lang #227): `import name = comptime expr` is an `import_declaration` with `alias`, a
+  `comptime_modifier` and `value`.
+- Fixed: a `"""` string with a blank line before its closing line, with `{`, `}` or a blank line at the start of
+  its first line, or with no closing line made the parser loop without end. The scanner no longer returns an empty
+  text token.
+- The conformance check (eider-lang #208): `scripts/check-repo.sh` parses every `.ei` file of an eider-lang
+  checkout that the compiler's parser accepts (`eiderc parse`) and fails on any `ERROR` or `MISSING` node. It
+  leaves out files whose first line is `// expect: E00NN` and files the compiler rejects, takes the checkout from
+  its argument, `EIDER_LANG` or `../eider-lang`, and is skipped with a message when there is none. `npm test` runs
+  it after the corpus. It replaces the plan to generate the rules from the compiler: the compiler's parser is
+  hand-written, so there is nothing to generate them from. The script now checks that the CLI parsed every file;
+  before, a parser hang ended the run early and the check still passed.
+- New corpus file `test/corpus/eider_0_9.txt`. The 0.9 attributes (`@[track_caller]`, `@[config(...)]`,
+  `@[check(...)]`, `@[key(values = ..., on = ...)]`) and comptime constants of record and list type need no grammar
+  change; a corpus case covers them.
+
 ## 0.8.0
 
 For Eider 0.8: the version and the `eider` series move to 0.8 with the toolchain; no source changes.

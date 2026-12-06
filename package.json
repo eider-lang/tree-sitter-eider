@@ -20,7 +20,9 @@
   "scripts": {
     "generate": "tree-sitter generate",
     "build": "tree-sitter build -o eider.so",
-    "test": "tree-sitter test",
+    "test": "tree-sitter test && sh scripts/check-repo.sh",
+    "test:corpus": "tree-sitter test",
+    "conformance": "sh scripts/check-repo.sh",
     "check-repo": "scripts/check-repo.sh",
     "check-eider-lang": "scripts/check-eider-lang.sh",
     "gen-lexicon": "scripts/gen-lexicon.sh",

@@ -21,6 +21,10 @@ readable versions of the AST kinds (`IFn` → `function_declaration`, `EMethod` 
   (signatures may span lines), traits (signatures and default bodies), `impl[T] Trait for T`,
   `impl From[E] for T`,
   `const` / `comptime`, `test "name" { }`.
+- **Eider 0.9**: `pub(pkg)` on items (`pkg` is a word only there), distinct types
+  (`type Metres = distinct i64`; `distinct` is a word only there), capabilities that name a
+  type or one of its methods (`uses R`, `uses R.read`, `uses Self.read`), and generated
+  modules (`import users = comptime gen(embed("users.txt"))`).
 - **Types**: names, `alias.Name`, `std.bytes.Buf`, `Name[A, B]`, `[T; n]`, `()`, `(A, B)`, `(A,)`, `(A)`,
   `fn(A, inout B) -> R`.
 - **Statements**: `let` and `let mut` (with a type or a tuple pattern;
@@ -81,10 +85,11 @@ globally.
 npm install                  # fetches the pinned CLI into node_modules/
 npx tree-sitter generate     # grammar.js -> src/parser.c (committed)
 npx tree-sitter test         # test/corpus/*.txt
+npm test                     # the corpus, then the conformance check (scripts/check-repo.sh)
 npx tree-sitter parse FILE.ei
 npx tree-sitter highlight -p . FILE.ei
 scripts/check-eider-lang.sh [path/to/eider-lang or toolchain]
-scripts/check-repo.sh [path/to/eider-lang]
+scripts/check-repo.sh [path/to/eider-lang]    # the conformance check
 scripts/gen-lexicon.sh [--check] [path/to/eider-lang or toolchain]
 ```
 
@@ -106,11 +111,34 @@ compiler: the files meant not to parse are skipped by eider-lang's naming conven
 `bad_parse.ei`, and `compiler/tests/check/multi` programs whose recorded diagnostics have
 E0001); the script's header lists them. eider-lang's `scripts/check-tools.sh` runs it.
 
-`scripts/check-repo.sh` parses every `.ei` file of an eider-lang checkout (default
-`../eider-lang`, skipping `target/`, `.claude/` and `deps/`) and reports how many have
-`ERROR`/`MISSING` nodes. The compiler (`target/eiderc parse`, when built) decides which
-files are valid; the lex/parse error fixtures it rejects are counted separately. It exits 1 if
-any valid file fails to parse cleanly.
+### The conformance check
+
+`scripts/check-repo.sh` is the check that keeps the hand-written rules in step with the
+compiler (eider-lang #208). It takes every `.ei` file of an eider-lang checkout in `std/`,
+`core/`, `compiler/`, `packages/`, `examples/` and `tests/`, leaves out the files that are
+meant not to parse, and fails if tree-sitter reports an `ERROR` or `MISSING` node in any of
+the others.
+
+```sh
+scripts/check-repo.sh                      # $EIDER_LANG, else ../eider-lang
+scripts/check-repo.sh path/to/eider-lang
+VERBOSE=1 scripts/check-repo.sh            # also lists the files left out
+```
+
+A file is left out when its first line is `// expect: E00NN` (E0001 to E0099 are the syntax
+errors), or when the compiler's parser rejects it: `eiderc parse FILE` exits non-zero. The
+compiler is `$EIDERC`, else `target/eiderc` of the checkout. The script does not build it.
+Without a compiler it falls back to eider-lang's naming conventions and says so.
+
+The script lists the rejected files that are not marked as syntax-error tests. Read that
+list when the compiler binary is older than the checkout: new syntax that the old binary
+rejects is not checked.
+
+Exit codes: 0 when every accepted file parses cleanly, 1 when one does not (the files are
+listed with the first bad node), 2 when the path is not a checkout, there is no tree-sitter
+CLI, or the CLI stopped before the last file. With no argument, no `EIDER_LANG` and no
+`../eider-lang`, the check is skipped with a message and exits 0. `npm test` runs it that
+way after the corpus.
 
 ## Version
 
