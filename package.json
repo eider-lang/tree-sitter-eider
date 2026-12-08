@@ -1,6 +1,6 @@
 {
   "name": "tree-sitter-eider",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Eider grammar for tree-sitter",
   "license": "MIT",
   "author": "klxdev",
