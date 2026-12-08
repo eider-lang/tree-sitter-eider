@@ -319,10 +319,11 @@ module.exports = grammar({
     variant_fields: $ => seq('(', commaSep($.variant_field), ')'),
 
     // VField: `name: T` or a positional `T`
-    variant_field: $ => choice(
+    // attributes go before either form (eider-lang #173)
+    variant_field: $ => seq(repeat($.attribute_list), choice(
       seq(field('name', fieldId($)), ':', field('type', $._type)),
       field('type', $._type),
-    ),
+    )),
 
     // GParam list
     type_parameters: $ => seq('[', commaSep1($.type_parameter), ']'),

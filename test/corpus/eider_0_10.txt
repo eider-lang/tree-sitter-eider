@@ -214,3 +214,42 @@ pub gen fn count(n: i64) -> i64 {
           (assignment_statement
             (identifier)
             (integer_literal)))))))
+
+============================================================
+Attributes on a variant's payload fields (eider-lang #173)
+============================================================
+
+type Cell =
+    | Num(@[col(width = 8)] i64)
+    | Pair(@[col] a: i64, b: i64)
+
+------------------------------------------------------------
+
+(source_file
+  (type_declaration
+    (type_identifier)
+    (variant_list
+      (variant
+        (identifier)
+        (variant_fields
+          (variant_field
+            (attribute_list
+              (attribute
+                (identifier)
+                (attribute_arguments
+                  (attribute_argument
+                    (field_identifier)
+                    (integer_literal)))))
+            (type_identifier))))
+      (variant
+        (identifier)
+        (variant_fields
+          (variant_field
+            (attribute_list
+              (attribute
+                (identifier)))
+            (field_identifier)
+            (type_identifier))
+          (variant_field
+            (field_identifier)
+            (type_identifier)))))))
