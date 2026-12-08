@@ -5,6 +5,13 @@ always the toolchain's (eider-lang's `VERSION`, the language it parses), its PAT
 before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 `docs/site/tooling/releases.md`.
 
+## 0.10.1
+
+For Eider 0.10.1.
+
+- Byte strings (eider-lang #266): `b"..."` is a `byte_string_literal` with `string_content` and `escape_sequence` children (`\0`, `\x00` to `\xff`); nothing in it interpolates. Highlighted as a string.
+- An `assert` statement's `message` is any expression (eider-lang #268), not only a string literal.
+
 ## 0.10.0
 
 For Eider 0.10.
