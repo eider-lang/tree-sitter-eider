@@ -1,0 +1,216 @@
+============================================================
+Range types (eider-lang #260)
+============================================================
+
+type Port = distinct u16 range 1..=65535
+
+------------------------------------------------------------
+
+(source_file
+  (type_alias_declaration
+    (type_identifier)
+    (distinct_modifier)
+    (type_identifier)
+    (type_range
+      (range_bound
+        (integer_literal))
+      (range_bound
+        (integer_literal)))))
+
+============================================================
+Range types: negative bounds
+============================================================
+
+type Offset = distinct i32 range -10..=10
+
+------------------------------------------------------------
+
+(source_file
+  (type_alias_declaration
+    (type_identifier)
+    (distinct_modifier)
+    (type_identifier)
+    (type_range
+      (range_bound
+        (integer_literal))
+      (range_bound
+        (integer_literal)))))
+
+============================================================
+Attributes on trait methods (eider-lang #154)
+============================================================
+
+trait Greeter {
+    @[route(path = "/hello")]
+    fn hello(self, name: String) -> String
+}
+
+------------------------------------------------------------
+
+(source_file
+  (trait_declaration
+    (type_identifier)
+    (declaration_list
+      (attribute_list
+        (attribute
+          (identifier)
+          (attribute_arguments
+            (attribute_argument
+              (field_identifier)
+              (string_literal
+                (string_content))))))
+      (function_signature
+        (identifier)
+        (parameters
+          (parameter
+            (self))
+          (parameter
+            (identifier)
+            (type_identifier)))
+        (type_identifier)))))
+
+============================================================
+Attributes on impl methods
+============================================================
+
+impl English {
+    @[route(path = "/own")]
+    fn twice(self) -> i64 { self.n * 2 }
+}
+
+------------------------------------------------------------
+
+(source_file
+  (impl_declaration
+    (type_identifier)
+    (declaration_list
+      (attribute_list
+        (attribute
+          (identifier)
+          (attribute_arguments
+            (attribute_argument
+              (field_identifier)
+              (string_literal
+                (string_content))))))
+      (function_declaration
+        (identifier)
+        (parameters
+          (parameter
+            (self)))
+        (type_identifier)
+        (block
+          (expression_statement
+            (binary_expression
+              (field_expression
+                (self)
+                (field_identifier))
+              (integer_literal))))))))
+
+============================================================
+methods(...) and x.[m](...) (eider-lang #154)
+============================================================
+
+fn call_all(g: dyn Greeter) uses io {
+    comptime for m in methods(dyn Greeter) {
+        let r: m.Result = g.[m](comptime for p in fields(m) { zero[p.Type](p.name) })
+        print(g.[m](1, 2))
+    }
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (dyn_type
+          (type_identifier))))
+    (uses_clause
+      (capability
+        (identifier)))
+    (block
+      (comptime_for_statement
+        (identifier)
+        (reflection
+          (dyn_type
+            (type_identifier)))
+        (block
+          (let_declaration
+            (identifier)
+            (scoped_type_identifier
+              (identifier)
+              (type_identifier))
+            (method_at_call_expression
+              (identifier)
+              (identifier)
+              (arguments
+                (comptime_for_statement
+                  (identifier)
+                  (reflection
+                    (type_identifier))
+                  (block
+                    (expression_statement
+                      (call_expression
+                        (identifier)
+                        (type_arguments
+                          (scoped_type_identifier
+                            (identifier)
+                            (type_identifier)))
+                        (arguments
+                          (field_expression
+                            (identifier)
+                            (field_identifier))))))))))
+          (expression_statement
+            (call_expression
+              (identifier)
+              (arguments
+                (method_at_call_expression
+                  (identifier)
+                  (identifier)
+                  (arguments
+                    (integer_literal)
+                    (integer_literal)))))))))))
+
+============================================================
+Generators (eider-lang #259)
+============================================================
+
+pub gen fn count(n: i64) -> i64 {
+    let mut i: i64 = 0
+    while i < n {
+        yield i
+        i += 1
+    }
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (visibility_modifier)
+    (function_modifier
+      (generator_modifier))
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_identifier)))
+    (type_identifier)
+    (block
+      (let_declaration
+        (mutable_specifier)
+        (identifier)
+        (type_identifier)
+        (integer_literal))
+      (while_statement
+        (binary_expression
+          (identifier)
+          (identifier))
+        (block
+          (yield_statement
+            (identifier))
+          (assignment_statement
+            (identifier)
+            (integer_literal)))))))

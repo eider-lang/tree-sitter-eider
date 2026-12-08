@@ -5,6 +5,18 @@ always the toolchain's (eider-lang's `VERSION`, the language it parses), its PAT
 before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 `docs/site/tooling/releases.md`.
 
+## Unreleased (0.10.0)
+
+For Eider 0.10.
+
+- Range types (eider-lang #260): `type Port = distinct u16 range 1..=65535` has a `range` field, a `type_range`
+  with `low` and `high` (`range_bound`: an integer literal, possibly negated). `range` is a word only there.
+- Reflection over methods (eider-lang #154): `methods(T)` is a `reflection` kind; `x.[m](args)` is a
+  `method_at_call_expression` (`receiver`, `method`, `arguments`); an `attribute_list` may stand before a
+  method in a trait or an impl.
+- Generators (eider-lang #259): `gen fn` has a `generator_modifier` in its `function_modifier`, and `yield e`
+  is a `yield_statement` (`value`). Highlighted as a modifier and as `@keyword.return`.
+
 ## 0.9.0
 
 For Eider 0.9. The grammar follows the syntax added in 0.9.

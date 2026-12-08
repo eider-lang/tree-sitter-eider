@@ -227,11 +227,23 @@ module.exports = grammar({
         seq(
           $.distinct_modifier,
           field('type', choice(typeId($), $.scoped_type_identifier, $.generic_type)),
+          // `type Port = distinct u16 range 1..=65535` (eider-lang #260, "C8.109"): the values
+          // the type has. `range` is a word only here.
+          optional(field('range', $.type_range)),
         ),
       ),
     ),
 
     distinct_modifier: _ => 'distinct',
+
+    type_range: $ => seq(
+      'range',
+      field('low', $.range_bound),
+      '..=',
+      field('high', $.range_bound),
+    ),
+
+    range_bound: $ => seq(optional('-'), $.integer_literal),
 
     // A group of attributes: `@[json(name = "id", skip), validate(min = 1)]`, the only form
     // (docs/compiler.md, "C8.60"). It goes inline before an item, field, variant or parameter,
@@ -344,7 +356,10 @@ module.exports = grammar({
       $._function_header,
     ),
 
-    function_modifier: $ => choice('export', 'unsafe', $.extern_modifier),
+    // `gen fn` (eider-lang #259, "C8.112"): a generator; `gen` is a word only before `fn`
+    function_modifier: $ => choice('export', 'unsafe', $.extern_modifier, $.generator_modifier),
+
+    generator_modifier: _ => 'gen',
 
     extern_modifier: $ => seq('extern', field('abi', $.string_literal)),
 
@@ -441,7 +456,8 @@ module.exports = grammar({
 
     declaration_list: $ => seq(
       '{',
-      repeat(choice($._method, $.associated_type, $._item_sep)),
+      // (an attribute list before a method: eider-lang #154, "C8.111")
+      repeat(choice($._method, $.associated_type, $.attribute_list, $._item_sep)),
       '}',
     ),
 
@@ -596,7 +612,11 @@ module.exports = grammar({
       $.continue_statement,
       $.assert_statement,
       $.defer_statement,
+      $.yield_statement,
     ),
+
+    // SYield ("C8.112"): `yield e` in a generator's body
+    yield_statement: $ => prec.right(seq('yield', field('value', $._expression))),
 
     // SDefer (docs/compiler.md, "C8.29"): `defer stmt` / `errdefer stmt`. As in the compiler
     // the words are words only at the start of a statement before a name or `{` (the external
@@ -671,7 +691,7 @@ module.exports = grammar({
 
     // EReflect: `fields(T)`, `variants(T)` (T a type, or a `comptime for` variable)
     reflection: $ => seq(
-      field('kind', choice('fields', 'variants')),
+      field('kind', choice('fields', 'variants', 'methods')),
       '(',
       field('target', $._type),
       ')',
@@ -720,6 +740,7 @@ module.exports = grammar({
       $.binary_expression,
       $.call_expression,
       $.method_call_expression,
+      $.method_at_call_expression,
       $.field_expression,
       $.index_expression,
       $.cast_expression,
@@ -821,6 +842,16 @@ module.exports = grammar({
       '[',
       field('field', $.identifier),
       ']',
+    )),
+
+    // EMethod g != 0 ("C8.111"): `x.[m](args)`, a call of the method a `comptime for` variable names
+    method_at_call_expression: $ => prec(PREC.postfix, seq(
+      field('receiver', $._expression),
+      '.',
+      '[',
+      field('method', $.identifier),
+      ']',
+      field('arguments', $.arguments),
     )),
 
     // EReflect: `attr[A](x)`, `has_attr[A](x)`

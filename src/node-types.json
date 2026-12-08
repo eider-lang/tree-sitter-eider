@@ -84,6 +84,10 @@
         "named": true
       },
       {
+        "type": "method_at_call_expression",
+        "named": true
+      },
+      {
         "type": "method_call_expression",
         "named": true
       },
@@ -303,6 +307,10 @@
       },
       {
         "type": "while_statement",
+        "named": true
+      },
+      {
+        "type": "yield_statement",
         "named": true
       }
     ]
@@ -1176,6 +1184,10 @@
           "named": true
         },
         {
+          "type": "attribute_list",
+          "named": true
+        },
+        {
           "type": "function_declaration",
           "named": true
         },
@@ -1565,6 +1577,10 @@
       "types": [
         {
           "type": "extern_modifier",
+          "named": true
+        },
+        {
+          "type": "generator_modifier",
           "named": true
         }
       ]
@@ -2418,6 +2434,42 @@
     }
   },
   {
+    "type": "method_at_call_expression",
+    "named": true,
+    "fields": {
+      "arguments": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "arguments",
+            "named": true
+          }
+        ]
+      },
+      "method": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "receiver": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "method_call_expression",
     "named": true,
     "fields": {
@@ -2742,6 +2794,21 @@
     }
   },
   {
+    "type": "range_bound",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "integer_literal",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "range_pattern",
     "named": true,
     "fields": {
@@ -2838,6 +2905,10 @@
         "types": [
           {
             "type": "fields",
+            "named": false
+          },
+          {
+            "type": "methods",
             "named": false
           },
           {
@@ -3149,6 +3220,16 @@
           }
         ]
       },
+      "range": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "type_range",
+            "named": true
+          }
+        ]
+      },
       "type": {
         "multiple": false,
         "required": true,
@@ -3299,6 +3380,32 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "type_range",
+    "named": true,
+    "fields": {
+      "high": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "range_bound",
+            "named": true
+          }
+        ]
+      },
+      "low": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "range_bound",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -3526,6 +3633,22 @@
           },
           {
             "type": "let_condition",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "yield_statement",
+    "named": true,
+    "fields": {
+      "value": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_expression",
             "named": true
           }
         ]
@@ -3810,6 +3933,10 @@
     "named": true
   },
   {
+    "type": "generator_modifier",
+    "named": true
+  },
+  {
     "type": "has_attr",
     "named": false
   },
@@ -3863,6 +3990,10 @@
     "named": false
   },
   {
+    "type": "methods",
+    "named": false
+  },
+  {
     "type": "module",
     "named": false
   },
@@ -3876,6 +4007,10 @@
   },
   {
     "type": "pub",
+    "named": false
+  },
+  {
+    "type": "range",
     "named": false
   },
   {
@@ -3937,6 +4072,10 @@
   {
     "type": "wildcard_pattern",
     "named": true
+  },
+  {
+    "type": "yield",
+    "named": false
   },
   {
     "type": "{",

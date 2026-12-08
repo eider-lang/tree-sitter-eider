@@ -289,6 +289,10 @@
 ] @keyword.repeat
 
 "return" @keyword.return
+"yield" @keyword.return
+
+(type_range
+  "range" @keyword.modifier)
 
 ; docs/compiler.md, "C8.29"
 (defer_keyword) @keyword
@@ -310,6 +314,7 @@
   (inout_modifier)
   (comptime_modifier)
   (distinct_modifier)
+  (generator_modifier)
   "extern"
   "export"
   "unsafe"

@@ -589,6 +589,22 @@
                       }
                     ]
                   }
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "range",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "type_range"
+                      }
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
                 }
               ]
             }
@@ -599,6 +615,56 @@
     "distinct_modifier": {
       "type": "STRING",
       "value": "distinct"
+    },
+    "type_range": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "range"
+        },
+        {
+          "type": "FIELD",
+          "name": "low",
+          "content": {
+            "type": "SYMBOL",
+            "name": "range_bound"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "..="
+        },
+        {
+          "type": "FIELD",
+          "name": "high",
+          "content": {
+            "type": "SYMBOL",
+            "name": "range_bound"
+          }
+        }
+      ]
+    },
+    "range_bound": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "-"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "integer_literal"
+        }
+      ]
     },
     "attribute_list": {
       "type": "SEQ",
@@ -1411,8 +1477,16 @@
         {
           "type": "SYMBOL",
           "name": "extern_modifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "generator_modifier"
         }
       ]
+    },
+    "generator_modifier": {
+      "type": "STRING",
+      "value": "gen"
     },
     "extern_modifier": {
       "type": "SEQ",
@@ -2020,6 +2094,10 @@
               {
                 "type": "SYMBOL",
                 "name": "associated_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "attribute_list"
               },
               {
                 "type": "SYMBOL",
@@ -2876,8 +2954,33 @@
         {
           "type": "SYMBOL",
           "name": "defer_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "yield_statement"
         }
       ]
+    },
+    "yield_statement": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "yield"
+          },
+          {
+            "type": "FIELD",
+            "name": "value",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_expression"
+            }
+          }
+        ]
+      }
     },
     "defer_statement": {
       "type": "SEQ",
@@ -3301,6 +3404,10 @@
               {
                 "type": "STRING",
                 "value": "variants"
+              },
+              {
+                "type": "STRING",
+                "value": "methods"
               }
             ]
           }
@@ -3588,6 +3695,10 @@
         {
           "type": "SYMBOL",
           "name": "method_call_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "method_at_call_expression"
         },
         {
           "type": "SYMBOL",
@@ -4376,6 +4487,51 @@
           {
             "type": "STRING",
             "value": "]"
+          }
+        ]
+      }
+    },
+    "method_at_call_expression": {
+      "type": "PREC",
+      "value": 12,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "receiver",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_expression"
+            }
+          },
+          {
+            "type": "STRING",
+            "value": "."
+          },
+          {
+            "type": "STRING",
+            "value": "["
+          },
+          {
+            "type": "FIELD",
+            "name": "method",
+            "content": {
+              "type": "SYMBOL",
+              "name": "identifier"
+            }
+          },
+          {
+            "type": "STRING",
+            "value": "]"
+          },
+          {
+            "type": "FIELD",
+            "name": "arguments",
+            "content": {
+              "type": "SYMBOL",
+              "name": "arguments"
+            }
           }
         ]
       }
