@@ -722,7 +722,8 @@ module.exports = grammar({
     assert_statement: $ => prec.right(seq(
       'assert',
       field('condition', $._expression),
-      optional(seq(',', field('message', $.string_literal))),
+      // any `str` or `String` expression (eider-lang#268)
+      optional(seq(',', field('message', $._expression))),
     )),
 
     // ---- expressions
@@ -733,6 +734,7 @@ module.exports = grammar({
       $.raw_string_literal,
       $.multiline_string_literal,
       $.concatenated_string,
+      $.byte_string_literal,
       $.boolean_literal,
       $.identifier,
       $.self,
@@ -1143,6 +1145,23 @@ module.exports = grammar({
       // in a `"""` string: a line joined to the next
       /\\\r?\n/,
       /\\x[0-7][0-9a-fA-F]/,
+      /\\u\{[0-9a-fA-F]{1,6}\}/,
+    )),
+
+    // EBytes (eider-lang#266): `b"..."`, a List[u8]; every byte, no interpolation
+    byte_string_literal: $ => seq(
+      'b"',
+      repeat(choice(
+        alias(token.immediate(prec(1, /[^"\\\n]+/)), $.string_content),
+        alias($.byte_escape_sequence, $.escape_sequence),
+      )),
+      token.immediate('"'),
+    ),
+
+    // `\n \r \t \" \\ \0`, `\x00`..`\xff`, `\u{...}`
+    byte_escape_sequence: _ => token.immediate(choice(
+      /\\[nrt"\\0]/,
+      /\\x[0-9a-fA-F]{2}/,
       /\\u\{[0-9a-fA-F]{1,6}\}/,
     )),
 

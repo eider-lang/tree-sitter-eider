@@ -195,6 +195,7 @@
 [
   (raw_string_literal)
   (multiline_string_literal)
+  (byte_string_literal)
 ] @string
 
 (escape_sequence) @string.escape

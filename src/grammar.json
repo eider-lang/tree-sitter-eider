@@ -3636,7 +3636,7 @@
                     "name": "message",
                     "content": {
                       "type": "SYMBOL",
-                      "name": "string_literal"
+                      "name": "_expression"
                     }
                   }
                 ]
@@ -3675,6 +3675,10 @@
         {
           "type": "SYMBOL",
           "name": "concatenated_string"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "byte_string_literal"
         },
         {
           "type": "SYMBOL",
@@ -6318,6 +6322,75 @@
           {
             "type": "PATTERN",
             "value": "\\\\x[0-7][0-9a-fA-F]"
+          },
+          {
+            "type": "PATTERN",
+            "value": "\\\\u\\{[0-9a-fA-F]{1,6}\\}"
+          }
+        ]
+      }
+    },
+    "byte_string_literal": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "b\""
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "IMMEDIATE_TOKEN",
+                  "content": {
+                    "type": "PREC",
+                    "value": 1,
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[^\"\\\\\\n]+"
+                    }
+                  }
+                },
+                "named": true,
+                "value": "string_content"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "byte_escape_sequence"
+                },
+                "named": true,
+                "value": "escape_sequence"
+              }
+            ]
+          }
+        },
+        {
+          "type": "IMMEDIATE_TOKEN",
+          "content": {
+            "type": "STRING",
+            "value": "\""
+          }
+        }
+      ]
+    },
+    "byte_escape_sequence": {
+      "type": "IMMEDIATE_TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "\\\\[nrt\"\\\\0]"
+          },
+          {
+            "type": "PATTERN",
+            "value": "\\\\x[0-9a-fA-F]{2}"
           },
           {
             "type": "PATTERN",
