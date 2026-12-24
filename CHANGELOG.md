@@ -5,6 +5,14 @@ always the toolchain's (eider-lang's `VERSION`, the language it parses), its PAT
 before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 `docs/site/tooling/releases.md`.
 
+## Unreleased
+
+For Eider 0.10.7.
+
+- A line that starts with `&&`, `==`, `!=`, `<=`, `>=`, `+`, `/`, `%`, `^`, `<<`, `>>`, `+%`, `-%` or `*%`
+  continues the expression of the line above (eider-lang #297). It was an ERROR before; `||`, `-`
+  and the others still start a statement.
+
 ## 0.10.1
 
 For Eider 0.10.1.

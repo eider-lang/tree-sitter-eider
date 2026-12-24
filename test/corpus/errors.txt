@@ -31,7 +31,7 @@ Binary operator at the start of a line
 
 fn main() {
     let b = c
-        + 2
+        * 2
 }
 
 ------------------------------------------------------------

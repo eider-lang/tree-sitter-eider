@@ -22,6 +22,8 @@
  *   `|`           the next variant of a sum type (ITEM_NEWLINE only; `||` does not count)
  *   `.`           a method chain or field access continued on the next line
  *                 (docs/compiler.md, "C8.25"; `..` does not count)
+ *   an operator   `&& == != <= >= + / % ^ << >> +% -% *%`: the expression goes on
+ *                 (docs/compiler.md, "C8.130"; `+=` and the like do not count)
  *
  * It also reads the string literals of docs/compiler.md, "C8.28" that a regular expression
  * can't: a raw string `r#"..."#` ends at `"` plus as many `#` as it began with, and a `"""`
@@ -81,9 +83,10 @@ static bool match_word(TSLexer *lexer, const char *word) {
 
 /*
  * Skip whitespace, line breaks and comments after a line break (look-ahead only: the token
- * end has already been marked). Returns false at an unterminated block comment.
+ * end has already been marked). Returns false at an unterminated block comment. `slash` is
+ * set when it read a `/` that begins no comment.
  */
-static bool skip_blank(TSLexer *lexer) {
+static bool skip_blank(TSLexer *lexer, bool *slash) {
   for (;;) {
     int32_t c = lexer->lookahead;
     if (c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\f' || c == '\v') {
@@ -107,11 +110,44 @@ static bool skip_blank(TSLexer *lexer) {
           }
         }
       } else {
-        return true; /* a lone `/`: not a continuation */
+        *slash = true;
+        return true;
       }
     } else {
       return true;
     }
+  }
+}
+
+/*
+ * At a binary operator that continues the expression of the line above (compiler/lex.ei's
+ * `continues`): not `-`, `*`, `&`, `|`, `||`, `<` and `>`, and no assignment. Consumes what it reads.
+ */
+static bool at_operator(TSLexer *lexer) {
+  int32_t c = lexer->lookahead;
+  if (c != '&' && c != '=' && c != '!' && c != '<' && c != '>' && c != '+' && c != '-' && c != '*' && c != '%' &&
+      c != '^') {
+    return false;
+  }
+  advance(lexer);
+  int32_t d = lexer->lookahead;
+  switch (c) {
+    case '&':
+      return d == '&';
+    case '=':
+    case '!':
+      return d == '=';
+    case '<':
+    case '>':
+      if (d == '=') return true;
+      if (d != c) return false;
+      advance(lexer);
+      return lexer->lookahead != '=';
+    case '-':
+    case '*':
+      return d == '%';
+    default: /* + % ^ */
+      return d != '=';
   }
 }
 
@@ -326,7 +362,9 @@ bool tree_sitter_eider_external_scanner_scan(void *payload, TSLexer *lexer, cons
   lexer->mark_end(lexer);
   lexer->result_symbol = stmt ? NEWLINE : ITEM_NEWLINE;
 
-  if (!skip_blank(lexer)) return true;
+  bool slash = false;
+  if (!skip_blank(lexer, &slash)) return true;
+  if (slash) return lexer->lookahead == '='; /* `/` continues, `/=` does not */
 
   switch (lexer->lookahead) {
     case 'e':
@@ -337,7 +375,7 @@ bool tree_sitter_eider_external_scanner_scan(void *payload, TSLexer *lexer, cons
       break;
     case '-':
       advance(lexer);
-      if (lexer->lookahead == '>') return false;
+      if (lexer->lookahead == '>' || lexer->lookahead == '%') return false;
       break;
     case '{':
       if (item) return false;
@@ -351,7 +389,7 @@ bool tree_sitter_eider_external_scanner_scan(void *payload, TSLexer *lexer, cons
       if (item && lexer->lookahead != '|') return false;
       break;
     default:
-      break;
+      return !at_operator(lexer);
   }
   return true;
 }

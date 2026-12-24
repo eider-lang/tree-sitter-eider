@@ -12,7 +12,7 @@
  * trait and impl bodies). It also mirrors parse.ei's `peek_nonnl` look-aheads: a newline
  * followed by `else`, `->` or `uses` (and, between items, `{` or a variant's `|`) is not a
  * terminator, nor is one before a line starting with `.` (a method chain, parse.ei's
- * `at_chain_line`).
+ * `at_chain_line`) or with a binary operator that begins no expression (lex.ei's `continues`).
  *
  * Attributes (docs/compiler.md, "C8.40"): `@name(key = value)` is an item of its own at the
  * top level and in a record body (it belongs to what follows; the compiler checks where it
