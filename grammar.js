@@ -457,8 +457,9 @@ module.exports = grammar({
 
     declaration_list: $ => seq(
       '{',
-      // (an attribute list before a method: eider-lang #154, "C8.111")
-      repeat(choice($._method, $.associated_type, $.attribute_list, $._item_sep)),
+      // (an attribute list before a method: eider-lang #154, "C8.111"; a constant of the type:
+      // eider-lang #295, "C8.126")
+      repeat(choice($._method, $.const_declaration, $.associated_type, $.attribute_list, $._item_sep)),
       '}',
     ),
 

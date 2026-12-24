@@ -1211,6 +1211,10 @@
           "named": true
         },
         {
+          "type": "const_declaration",
+          "named": true
+        },
+        {
           "type": "function_declaration",
           "named": true
         },
