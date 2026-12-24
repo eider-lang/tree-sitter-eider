@@ -318,3 +318,94 @@ fn main() {
                 (tuple_expression
                   (integer_literal)
                   (integer_literal))))))))))
+
+============================================================
+Constants on types (eider-lang #295) and the limits of the numeric types (#292)
+============================================================
+
+impl Duration {
+    /// none
+    pub const ZERO: Duration = 0
+    const STEP: Duration = comptime step(1); pub(pkg) const LAST: u32 = u32.MAX
+
+    fn zero(self) -> bool { self == Duration.ZERO }
+}
+
+fn f(n: u32) -> bool {
+    match n {
+        u32.MAX => true,
+        time.Duration.ZERO => false,
+        _ => n < u32.MAX,
+    }
+}
+
+------------------------------------------------------------
+
+(source_file
+  (impl_declaration
+    (type_identifier)
+    (declaration_list
+      (line_comment)
+      (const_declaration
+        (visibility_modifier)
+        (identifier)
+        (type_identifier)
+        (integer_literal))
+      (const_declaration
+        (identifier)
+        (type_identifier)
+        (comptime_modifier)
+        (call_expression
+          (identifier)
+          (arguments
+            (integer_literal))))
+      (const_declaration
+        (visibility_modifier)
+        (identifier)
+        (type_identifier)
+        (field_expression
+          (identifier)
+          (field_identifier)))
+      (function_declaration
+        (identifier)
+        (parameters
+          (parameter
+            (self)))
+        (type_identifier)
+        (block
+          (expression_statement
+            (binary_expression
+              (self)
+              (field_expression
+                (identifier)
+                (field_identifier))))))))
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_identifier)))
+    (type_identifier)
+    (block
+      (expression_statement
+        (match_expression
+          (identifier)
+          (match_block
+            (match_arm
+              (scoped_identifier
+                (identifier)
+                (identifier))
+              (boolean_literal))
+            (match_arm
+              (scoped_identifier
+                (identifier)
+                (identifier)
+                (identifier))
+              (boolean_literal))
+            (match_arm
+              (wildcard_pattern)
+              (binary_expression
+                (identifier)
+                (field_expression
+                  (identifier)
+                  (field_identifier))))))))))

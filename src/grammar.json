@@ -2105,6 +2105,10 @@
               },
               {
                 "type": "SYMBOL",
+                "name": "const_declaration"
+              },
+              {
+                "type": "SYMBOL",
                 "name": "associated_type"
               },
               {

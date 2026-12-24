@@ -140,6 +140,13 @@
   value: (identifier) @type
   (#lua-match? @type "^[A-Z][a-z]"))
 
+; `u32.MAX`, `f64.EPSILON`: a limit of a numeric type (docs/compiler.md, "C8.127")
+(field_expression
+  value: (identifier) @type.builtin
+  field: (field_identifier) @_limit
+  (#any-of? @type.builtin "i16" "i32" "i64" "u8" "u16" "u32" "u64" "usize" "f32" "f64")
+  (#lua-match? @_limit "^[A-Z][A-Z0-9_]+$"))
+
 ; `alias.Name` (enum variants or types through a module alias)
 (field_expression
   field: (field_identifier) @constructor
@@ -163,6 +170,22 @@
 (match_arm
   pattern: (scoped_identifier
     name: (identifier) @constructor))
+
+; `Duration.ZERO`, `u32.MAX` in a pattern: a constant of a type ("C8.127")
+(scoped_identifier
+  path: (identifier) @type
+  (#lua-match? @type "^[A-Z][a-z]"))
+
+(scoped_identifier
+  path: (identifier) @type.builtin
+  name: (identifier) @constant
+  (#any-of? @type.builtin "i16" "i32" "i64" "u8" "u16" "u32" "u64" "usize" "f32" "f64")
+  (#lua-match? @constant "^[A-Z][A-Z0-9_]+$"))
+
+(match_arm
+  pattern: (scoped_identifier
+    name: (identifier) @constant
+    (#lua-match? @constant "^[A-Z][A-Z0-9_]+$")))
 
 (wildcard_pattern) @variable.builtin
 
