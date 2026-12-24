@@ -787,3 +787,61 @@ fn first[C: Container](c: C) -> Option[C.Item] { None }
     (block
       (expression_statement
         (identifier)))))
+
+================================================================================
+A line that starts with a binary operator (C8.130, eider-lang #297)
+================================================================================
+
+const K: i32 = 1
+    + 2
+
+fn f() {
+    let x = a
+        && b
+
+        // comment
+        == c
+        / d
+    x
+        >> 1
+    x
+    -y
+    || x
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (const_declaration
+    (identifier)
+    (type_identifier)
+    (binary_expression
+      (integer_literal)
+      (integer_literal)))
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (binary_expression
+          (identifier)
+          (binary_expression
+            (identifier)
+            (line_comment)
+            (binary_expression
+              (identifier)
+              (identifier)))))
+      (expression_statement
+        (binary_expression
+          (identifier)
+          (integer_literal)))
+      (expression_statement
+        (identifier))
+      (expression_statement
+        (unary_expression
+          (identifier)))
+      (expression_statement
+        (lambda_expression
+          (lambda_parameters)
+          (identifier))))))
