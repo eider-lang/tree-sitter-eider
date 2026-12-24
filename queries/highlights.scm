@@ -140,7 +140,7 @@
   value: (identifier) @type
   (#lua-match? @type "^[A-Z][a-z]"))
 
-; `u32.MAX`, `f64.EPSILON`: a limit of a numeric type (docs/compiler.md, "C8.126")
+; `u32.MAX`, `f64.EPSILON`: a limit of a numeric type (docs/compiler.md, "C8.127")
 (field_expression
   value: (identifier) @type.builtin
   field: (field_identifier) @_limit
@@ -171,7 +171,7 @@
   pattern: (scoped_identifier
     name: (identifier) @constructor))
 
-; `Duration.ZERO`, `u32.MAX` in a pattern: a constant of a type ("C8.126")
+; `Duration.ZERO`, `u32.MAX` in a pattern: a constant of a type ("C8.127")
 (scoped_identifier
   path: (identifier) @type
   (#lua-match? @type "^[A-Z][a-z]"))
