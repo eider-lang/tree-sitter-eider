@@ -195,6 +195,6 @@ Queries: `highlights.scm`, `locals.scm`, `folds.scm`, `indents.scm`, `injections
 nvim-treesitter-textobjects: functions, classes for types/traits/impls, parameters, calls,
 blocks, conditionals, loops, returns, assignments, statements, comments).
 
-## License
+## Licence
 
-MIT (see `LICENSE`). eider-lang has no license file, so MIT was chosen here.
+Copyright 2026 klxdev. Licensed under the [Apache License, Version 2.0](LICENSE).

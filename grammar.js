@@ -1,6 +1,6 @@
 /**
  * @file Tree-sitter grammar for the Eider programming language
- * @license MIT
+ * @license Apache-2.0
  *
  * Source of truth: eider-lang/compiler/parse.ei (recursive descent), lex.ei (tokens) and
  * ast.ei (node kinds). Rule names below map to the AST kinds noted in comments.
