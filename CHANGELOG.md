@@ -5,8 +5,10 @@ always the toolchain's (eider-lang's `VERSION`, the language it parses), its PAT
 before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 `docs/site/tooling/releases.md`.
 
-## Unreleased
+## 0.11.1
 
+- The generated parser's metadata has the grammar's version: `src/parser.c` still said 0.10.2. `scripts/version.sh` now checks and
+  writes it with the others (#1).
 - Licensed under the Apache License, Version 2.0, as the other Eider repositories are. Up to 0.10.2 the licence is MIT.
 
 ## 0.11.0

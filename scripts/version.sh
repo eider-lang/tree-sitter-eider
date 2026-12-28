@@ -3,7 +3,8 @@
 #
 #   scripts/version.sh            print the version
 #   scripts/version.sh check      VERSION, package.json, package-lock.json (the package's own
-#                                 two entries) and tree-sitter.json (metadata.version) agree
+#                                 two entries), tree-sitter.json (metadata.version) and
+#                                 src/parser.c (the generated parser's metadata) agree
 #   scripts/version.sh sync       write VERSION into the others
 #
 # The grammar ships with the Eider toolchain (eider-lang's docs/site/tooling/releases.md):
@@ -22,6 +23,9 @@ of_lock() {
 }
 # tree-sitter.json: metadata.version
 of_ts() { awk '/^  "metadata": \{/ { m = 1 } m && /^    "version": "/ { v = $0; sub(/^    "version": "/, "", v); sub(/".*/, "", v); print v; m = 0 }' tree-sitter.json; }
+# src/parser.c: .major_version, .minor_version and .patch_version of the language's metadata,
+# which `tree-sitter generate` takes from tree-sitter.json
+of_parser() { awk '/^ *\.(major|minor|patch)_version = [0-9]+,/ { x = $3; sub(/,.*/, "", x); v = v (n++ ? "." : "") x } END { if (n) print v }' src/parser.c; }
 case "${1:-}" in
   "") echo "$v" ;;
   check)
@@ -34,7 +38,8 @@ case "${1:-}" in
     want package-lock.json "$(of_lock)"
     [ "$(of_lock | wc -l)" = 2 ] || { echo "FAIL tree-sitter-eider version: package-lock.json should have the package's version twice" >&2; bad=1; }
     want tree-sitter.json "$(of_ts)"
-    [ $bad = 0 ] && echo "ok   tree-sitter-eider $v (VERSION, package.json, package-lock.json, tree-sitter.json)"
+    want src/parser.c "$(of_parser)"
+    [ $bad = 0 ] && echo "ok   tree-sitter-eider $v (VERSION, package.json, package-lock.json, tree-sitter.json, src/parser.c)"
     exit $bad ;;
   sync)
     rewrite() { awk -v v="$v" "$2" "$1" > "$1.tmp" && mv "$1.tmp" "$1"; }
@@ -42,6 +47,8 @@ case "${1:-}" in
     rewrite package-lock.json '/^  "version": "/ { sub(/"version": "[^"]*"/, "\"version\": \"" v "\"") }
       /^    "": \{/ { own = 1 } own && /^      "version": "/ { sub(/"version": "[^"]*"/, "\"version\": \"" v "\""); own = 0 } { print }'
     rewrite tree-sitter.json '/^  "metadata": \{/ { m = 1 } m && /^    "version": "/ { sub(/"version": "[^"]*"/, "\"version\": \"" v "\""); m = 0 } { print }'
+    rewrite src/parser.c 'BEGIN { split(v, p, "."); k["major"] = p[1]; k["minor"] = p[2]; k["patch"] = p[3] }
+      match($0, /^ *\.(major|minor|patch)_version = /) { w = $1; sub(/^\./, "", w); sub(/_version$/, "", w); print substr($0, 1, RLENGTH) k[w] ","; next } { print }'
     exec sh "$0" check ;;
   *) echo "usage: scripts/version.sh [check | sync]" >&2; exit 2 ;;
 esac
