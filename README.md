@@ -102,7 +102,7 @@ Without `npm install`, `npx tree-sitter-cli@0.27.1 <command>` does the same.
 
 `scripts/check-eider-lang.sh` parses every `.ei` file of an eider-lang checkout or an Eider
 toolchain and exits 1 on any `ERROR` or `MISSING` node. Without an argument it takes the
-toolchain [`eider`](https://github.com/klxdev/eider-lang/blob/main/docs/site/tooling/eider.md)
+toolchain [`eider`](https://github.com/eider-lang/eider-lang/blob/main/docs/site/tooling/eider.md)
 would use: `$EIDER_TOOLCHAIN` (a toolchain or a checkout), else `eider toolchain show` (the
 installed release: its `core/` and `std/`, and `compiler/` in the releases that ship it);
 with neither it exits 2 and says to install `eider` (eider-lang's `install.sh`). It needs no

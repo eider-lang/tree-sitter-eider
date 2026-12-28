@@ -36,7 +36,7 @@ here=$(cd "$(dirname "$0")/.." && pwd)
 dir=${1:-${EIDER_TOOLCHAIN:-}}
 if [ -z "$dir" ]; then
   command -v eider >/dev/null 2>&1 || {
-    echo "check-eider-lang: no directory given, no EIDER_TOOLCHAIN and no \`eider\` on the PATH: install eider (gh release download --repo klxdev/eider-lang --pattern install.sh && sh install.sh --toolchain), or pass an eider-lang checkout" >&2
+    echo "check-eider-lang: no directory given, no EIDER_TOOLCHAIN and no \`eider\` on the PATH: install eider (gh release download --repo eider-lang/eider-lang --pattern install.sh && sh install.sh --toolchain), or pass an eider-lang checkout" >&2
     exit 2
   }
   shown=$(cd "$here" && eider toolchain show --json 2>/dev/null)
