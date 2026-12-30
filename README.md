@@ -11,7 +11,7 @@ indentation and text objects for editors, and syntax trees for tools.**
 
 - **The whole language.** Every construct that the compiler's parser accepts, from generics and capabilities to string interpolation.
 - **Checked against real code.** The conformance check parses every file of the Eider repository that the compiler accepts, 1463 of them
-  in Eider 0.11.2, without an error node.
+  in Eider 0.12.2, without an error node.
 - **Newlines as in Eider.** Statements end at a line break only where the compiler ends them, so chains and long expressions stay whole.
 - **Queries included.** Highlights, scopes, folds, indents, injections, and text objects for functions, types, parameters, loops and more.
 - **Keywords from the compiler.** They are generated from its own tables, so the two can't drift apart unnoticed.

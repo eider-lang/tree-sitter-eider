@@ -5,7 +5,7 @@ always the toolchain's (eider-lang's `VERSION`, the language it parses), its PAT
 before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 `docs/site/tooling/releases.md`.
 
-## Unreleased
+## 0.12.0
 
 - An attribute's argument may be a string alone: `@[deprecated("use open_file")]` (Eider 0.12).
 
