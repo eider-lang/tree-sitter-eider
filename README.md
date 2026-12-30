@@ -66,7 +66,7 @@ vim.api.nvim_create_autocmd("FileType", {
 
 (LazyVim does the `FileType` part itself for every installed parser.)
 
-For diagnostics, completion and renames there is the language server, [eider-analyzer](https://github.com/eider-lang/eider-analyzer).
+For diagnostics, completion and renames there is the language server, [eider-lsp](https://github.com/eider-lang/eider-lsp).
 
 ## Example
 
