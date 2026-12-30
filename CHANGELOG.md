@@ -5,6 +5,10 @@ always the toolchain's (eider-lang's `VERSION`, the language it parses), its PAT
 before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 `docs/site/tooling/releases.md`.
 
+## Unreleased
+
+- An attribute's argument may be a string alone: `@[deprecated("use open_file")]` (Eider 0.12).
+
 ## 0.11.1
 
 - The generated parser's metadata has the grammar's version: `src/parser.c` still said 0.10.2. `scripts/version.sh` now checks and

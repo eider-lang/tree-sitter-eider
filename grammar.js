@@ -264,10 +264,13 @@ module.exports = grammar({
 
     attribute_arguments: $ => seq('(', commaSep($.attribute_argument), ')'),
 
-    // AttrArg: `key = value`, or a bare `key` (true)
-    attribute_argument: $ => seq(
-      field('key', fieldId($)),
-      optional(seq('=', field('value', $._expression))),
+    // AttrArg: `key = value`, a bare `key` (true), or a text alone (`deprecated("use sum")`)
+    attribute_argument: $ => choice(
+      seq(
+        field('key', fieldId($)),
+        optional(seq('=', field('value', $._expression))),
+      ),
+      field('value', $.string_literal),
     ),
 
     // IType h=1: `attr json { name: str = "", skip: bool = false }`

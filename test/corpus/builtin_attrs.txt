@@ -34,3 +34,32 @@ const Q: str = comptime embed("sql/q.sql")
       arguments: (arguments
         (string_literal
           (string_content))))))
+
+============================================================
+The built-in @[deprecated], with its text alone
+============================================================
+
+@[deprecated("use sum", since = "0.12", error = true)]
+fn f() {}
+
+------------------------------------------------------------
+
+(source_file
+  (attribute_list
+    (attribute
+      name: (identifier)
+      arguments: (attribute_arguments
+        (attribute_argument
+          value: (string_literal
+            (string_content)))
+        (attribute_argument
+          key: (field_identifier)
+          value: (string_literal
+            (string_content)))
+        (attribute_argument
+          key: (field_identifier)
+          value: (boolean_literal)))))
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters)
+    body: (block)))
