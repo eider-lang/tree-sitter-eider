@@ -5,6 +5,10 @@ always the toolchain's (eider-lang's `VERSION`, the language it parses), its PAT
 before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 `docs/site/tooling/releases.md`.
 
+## 0.12.1
+
+- A first line that starts with `#!` is accepted, as Eider 0.12.1 does, so a script is coloured like any other file.
+
 ## 0.12.0
 
 - An attribute's argument may be a string alone: `@[deprecated("use open_file")]` (Eider 0.12).

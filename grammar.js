@@ -131,7 +131,10 @@ module.exports = grammar({
   rules: {
     // ---- program
     // Items need no separator between them (parse.ei's program() only skips them).
-    source_file: $ => repeat(choice($._item, $._item_sep)),
+    source_file: $ => seq(optional($.shebang), repeat(choice($._item, $._item_sep))),
+
+    // the first line of a script: `#!/usr/bin/env -S eider run`
+    shebang: _ => token(seq('#!', /[^\n]*/)),
 
     _item_sep: $ => choice($._item_newline, ';'),
 

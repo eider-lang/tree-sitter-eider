@@ -60,3 +60,20 @@ fn f() {
             (block
               (expression_statement
                 (integer_literal)))))))))
+
+============================================================
+The first line of a script
+============================================================
+#!/usr/bin/env -S eider run
+// a comment
+fn f() {}
+
+------------------------------------------------------------
+
+(source_file
+  (shebang)
+  (line_comment)
+  (function_declaration
+    (identifier)
+    (parameters)
+    (block)))

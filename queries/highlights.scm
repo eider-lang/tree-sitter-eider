@@ -237,6 +237,8 @@
 (extern_modifier
   abi: (string_literal) @string.special)
 
+(shebang) @keyword.directive
+
 (line_comment) @comment @spell
 
 (block_comment) @comment @spell

@@ -3061,6 +3061,10 @@
         {
           "type": "_item",
           "named": true
+        },
+        {
+          "type": "shebang",
+          "named": true
         }
       ]
     }
@@ -4068,6 +4072,10 @@
   },
   {
     "type": "self",
+    "named": true
+  },
+  {
+    "type": "shebang",
     "named": true
   },
   {

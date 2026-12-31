@@ -17,7 +17,7 @@
     }
   ],
   "metadata": {
-    "version": "0.12.0",
+    "version": "0.12.1",
     "license": "Apache-2.0",
     "description": "Eider grammar for tree-sitter",
     "authors": [
