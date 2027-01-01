@@ -5,6 +5,11 @@ always the toolchain's (eider-lang's `VERSION`, the language it parses), its PAT
 before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 `docs/site/tooling/releases.md`.
 
+## 0.14.0
+
+- **Breaking, for Eider 0.14:** a `visibility_modifier` is `private` or `internal`, also before a field, a method and a constant in an `impl`. They are
+  ordinary names elsewhere. `pub` and `pub(pkg)` are errors, as in the compiler.
+
 ## 0.13.0
 
 For Eider 0.13: the version and the `eider` series move to 0.13 with the toolchain; no source changes.
