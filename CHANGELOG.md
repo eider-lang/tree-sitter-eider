@@ -5,6 +5,10 @@ always the toolchain's (eider-lang's `VERSION`, the language it parses), its PAT
 before 1.0 a MINOR may break compatibility. The release process is eider-lang's
 `docs/site/tooling/releases.md`.
 
+## 0.13.0
+
+For Eider 0.13: the version and the `eider` series move to 0.13 with the toolchain; no source changes.
+
 ## 0.12.1
 
 - A first line that starts with `#!` is accepted, as Eider 0.12.1 does, so a script is coloured like any other file.
