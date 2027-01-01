@@ -29,14 +29,14 @@ intern=$dir/compiler/intern.ei
 types=$dir/compiler/types.ei
 [ -f "$intern" ] && [ -f "$types" ] || { echo "gen-lexicon: $dir has no compiler/intern.ei and compiler/types.ei (an eider-lang checkout or a toolchain with compiler/)" >&2; exit 2; }
 
-last=$(sed -n 's/^pub const LAST_KEYWORD: u32 = \([0-9][0-9]*\)$/\1/p' "$intern")
+last=$(sed -n 's/^const LAST_KEYWORD: u32 = \([0-9][0-9]*\)$/\1/p' "$intern")
 [ -n "$last" ] || { echo "gen-lexicon: no LAST_KEYWORD in $intern" >&2; exit 2; }
 # the words of `let words = [ ... ]` (it spans lines), in order
 words=$(awk '/let words = \[/ { on = 1 } on { print } on && /\]/ { exit }' "$intern" | grep -o '"[^"]*"' | tr -d '"')
 keywords=$(printf '%s\n' "$words" | head -n $((last + 1)))
 nk=$(printf '%s\n' "$keywords" | wc -l | tr -d ' ')
 [ "$nk" = $((last + 1)) ] || { echo "gen-lexicon: $intern: found $nk keywords, LAST_KEYWORD says $((last + 1))" >&2; exit 2; }
-ints=$(awk '/^pub fn int_name\(/ { on = 1 } on && /=> "/ { print } on && /^}/ { exit }' "$types" | grep -o '"[^"]*"' | tr -d '"')
+ints=$(awk '/^fn int_name\(/ { on = 1 } on && /=> "/ { print } on && /^}/ { exit }' "$types" | grep -o '"[^"]*"' | tr -d '"')
 others=$(grep -E 'let fname = if ty.a == 0 \{ "f32" \} else \{ "f64" \}|sys.lit\("(bool|str)"\)' "$types" | grep -o '"\(f32\|f64\|bool\|str\)"' | tr -d '"' | awk '!s[$0]++')
 prims=$(printf '%s\n%s\n' "$ints" "$others" | grep -v '^$')
 np=$(printf '%s\n' "$prims" | wc -l | tr -d ' ')

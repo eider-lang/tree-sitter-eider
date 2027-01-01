@@ -24,7 +24,7 @@ import "std/bytes.ei" as b
 Record type
 ============================================================
 
-pub type Pair[A, B] = { first: A, second: B }
+type Pair[A, B] = { first: A, second: B }
 type Point = {
     x: i64
     y: i64,
@@ -34,7 +34,6 @@ type Point = {
 
 (source_file
   (type_declaration
-    (visibility_modifier)
     (type_identifier)
     (type_parameters
       (type_parameter
@@ -113,7 +112,7 @@ Functions
 ============================================================
 
 fn main() {}
-pub fn add(a: i32, b: i32) -> i32 { a + b }
+fn add(a: i32, b: i32) -> i32 { a + b }
 fn io(inout out: List[u8], xs: List[i32]) -> Result[i32, str] uses io, ffi { Ok(0) }
 fn id[T](x: T) -> T { x }
 fn show[T: Show + fmt.Debug](x: T) {}
@@ -126,7 +125,6 @@ fn show[T: Show + fmt.Debug](x: T) {}
     (parameters)
     (block))
   (function_declaration
-    (visibility_modifier)
     (identifier)
     (parameters
       (parameter
@@ -206,7 +204,7 @@ fn show[T: Show + fmt.Debug](x: T) {}
 Function header across lines
 ============================================================
 
-pub fn types(
+fn types(
     a: [u8; 4],
     f: fn(i32, str) -> bool,
 )
@@ -220,7 +218,6 @@ pub fn types(
 
 (source_file
   (function_declaration
-    (visibility_modifier)
     (identifier)
     (parameters
       (parameter
@@ -254,10 +251,10 @@ Extern, export and unsafe functions
 ============================================================
 
 extern "c" fn ec_now() -> i64
-pub extern "c" fn ec_put(b: u8) -> i32
+extern "c" fn ec_put(b: u8) -> i32
 export fn add(a: i32, b: i32) -> i32 { a + b }
 unsafe fn raw() {}
-pub unsafe fn raw2() {}
+unsafe fn raw2() {}
 
 ------------------------------------------------------------
 
@@ -271,7 +268,6 @@ pub unsafe fn raw2() {}
     (parameters)
     (type_identifier))
   (function_signature
-    (visibility_modifier)
     (function_modifier
       (extern_modifier
         (string_literal
@@ -304,7 +300,6 @@ pub unsafe fn raw2() {}
     (parameters)
     (block))
   (function_declaration
-    (visibility_modifier)
     (function_modifier)
     (identifier)
     (parameters)
@@ -314,7 +309,7 @@ pub unsafe fn raw2() {}
 Trait
 ============================================================
 
-pub trait Area {
+trait Area {
     fn area(self) -> i64
     fn name(self) -> str { "shape" }
     fn scaled(self, k: i64)
@@ -325,7 +320,6 @@ pub trait Area {
 
 (source_file
   (trait_declaration
-    (visibility_modifier)
     (type_identifier)
     (declaration_list
       (function_signature
@@ -432,7 +426,7 @@ Const and comptime
 ============================================================
 
 const LIMIT: u32 = 10
-pub const SIZE: u64 = comptime LIMIT as u64 * 2
+const SIZE: u64 = comptime LIMIT as u64 * 2
 
 ------------------------------------------------------------
 
@@ -442,7 +436,6 @@ pub const SIZE: u64 = comptime LIMIT as u64 * 2
     (type_identifier)
     (integer_literal))
   (const_declaration
-    (visibility_modifier)
     (identifier)
     (type_identifier)
     (comptime_modifier)

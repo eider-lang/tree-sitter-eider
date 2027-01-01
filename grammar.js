@@ -79,9 +79,9 @@ function fieldId($) {
 
 // intern.ei's keywords (ids 0..30): never identifiers. `self` and `_` are ordinary names.
 // (`null` is a keyword too but appears in no rule, and reserved words must be tokens of
-// the grammar, so here it lexes as an identifier; the compiler rejects it with E0402.)
+// the grammar, so here it lexes as an identifier; the compiler rejects it with E0402. `pub` is reserved and has no meaning since 0.14.)
 // (generated: scripts/gen-lexicon.sh writes lexicon.json from compiler/intern.ei; `--check` says when it is stale)
-const KEYWORDS = require('./lexicon.json').keywords.filter((k) => k !== 'null');
+const KEYWORDS = require('./lexicon.json').keywords.filter((k) => k !== 'null' && k !== 'pub');
 
 module.exports = grammar({
   name: 'eider',
@@ -200,9 +200,8 @@ module.exports = grammar({
       optional(seq('as', field('alias', $.identifier))),
     ),
 
-    // `pub`, or `pub(pkg)`: visible in the package's own modules only (eider-lang #112).
-    // `pkg` is a word only there.
-    visibility_modifier: _ => seq('pub', optional(seq('(', 'pkg', ')'))),
+    // `private` or `internal`; no word is public (eider-lang #393). Both are words only here.
+    visibility_modifier: _ => choice('private', 'internal'),
 
     // IType: a record (`{ fields }`) or a sum type (`| Variant(...)`)
     type_declaration: $ => seq(
@@ -307,8 +306,10 @@ module.exports = grammar({
     ),
 
     // Field
+    // (a field may be called `private` or `internal`)
     field_declaration: $ => seq(
-      field('name', fieldId($)),
+      optional($.visibility_modifier),
+      field('name', choice(fieldId($), alias(choice('private', 'internal'), $.field_identifier))),
       ':',
       field('type', $._type),
     ),
@@ -482,8 +483,9 @@ module.exports = grammar({
       alias($._method_signature, $.function_signature),
     ),
 
-    _method_declaration: $ => seq($._function_header, field('body', $.block)),
-    _method_signature: $ => $._function_header,
+    // (`private` or `internal` before a method: eider-lang #393)
+    _method_declaration: $ => seq(optional($.visibility_modifier), $._function_header, field('body', $.block)),
+    _method_signature: $ => seq(optional($.visibility_modifier), $._function_header),
 
     // IConst
     const_declaration: $ => seq(

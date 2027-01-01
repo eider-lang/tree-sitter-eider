@@ -84,13 +84,13 @@ while read -r f; do
   fi
 done < "$tmp/all"
 if [ -x "$eiderc" ]; then
-  oracle="eiderc parse ($eiderc, $("$eiderc" --version 2>/dev/null | head -1))"
+  parser="eiderc parse ($eiderc, $("$eiderc" --version 2>/dev/null | head -1))"
   comm -23 "$tmp/all" "$tmp/marked" > "$tmp/ask"
   while read -r f; do
     "$eiderc" parse "$f" >/dev/null 2>&1 </dev/null || echo "$f" >> "$tmp/rejected"
   done < "$tmp/ask"
 else
-  oracle="none (no compiler at $eiderc): fixtures by path and first line only"
+  parser="none (no compiler at $eiderc): fixtures by path and first line only"
   while read -r f; do
     case "${f#"$eider"/}" in
       compiler/tests/lex/*|compiler/tests/parse/*|compiler/tests/lex_ok/*|*/bad_parse.ei)
@@ -126,7 +126,7 @@ grep -vE '/compiler/tests/(lex|parse|lex_ok)/|/bad_parse\.ei$' "$tmp/rejected" >
 nun=$(wc -l < "$tmp/unmarked" | tr -d ' ')
 
 echo "eider-lang: $eider"
-echo "compiler:   $oracle"
+echo "compiler:   $parser"
 echo "files:      $(wc -l < "$tmp/all" | tr -d ' ') in std, core, compiler, packages, examples and tests"
 echo "left out:   $nmarked with a first line \`// expect: E00NN\`, $nrej more that the compiler's parser rejects"
 if [ "$nun" -gt 0 ]; then

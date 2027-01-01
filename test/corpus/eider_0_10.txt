@@ -177,7 +177,7 @@ fn call_all(g: dyn Greeter) uses io {
 Generators (eider-lang #259)
 ============================================================
 
-pub gen fn count(n: i64) -> i64 {
+gen fn count(n: i64) -> i64 {
     let mut i: i64 = 0
     while i < n {
         yield i
@@ -189,7 +189,6 @@ pub gen fn count(n: i64) -> i64 {
 
 (source_file
   (function_declaration
-    (visibility_modifier)
     (function_modifier
       (generator_modifier))
     (identifier)
@@ -325,8 +324,8 @@ Constants on types (eider-lang #295) and the limits of the numeric types (#292)
 
 impl Duration {
     /// none
-    pub const ZERO: Duration = 0
-    const STEP: Duration = comptime step(1); pub(pkg) const LAST: u32 = u32.MAX
+    const ZERO: Duration = 0
+    const STEP: Duration = comptime step(1); internal const LAST: u32 = u32.MAX
 
     fn zero(self) -> bool { self == Duration.ZERO }
 }
@@ -347,7 +346,6 @@ fn f(n: u32) -> bool {
     (declaration_list
       (line_comment)
       (const_declaration
-        (visibility_modifier)
         (identifier)
         (type_identifier)
         (integer_literal))

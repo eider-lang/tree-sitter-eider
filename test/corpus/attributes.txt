@@ -2,7 +2,7 @@
 Attribute declaration
 ============================================================
 
-pub attr json { name: str = "", skip: bool = false }
+attr json { name: str = "", skip: bool = false }
 attr route {
     path: str,
     weight: i32 = -1
@@ -12,7 +12,6 @@ attr route {
 
 (source_file
   (attr_declaration
-    (visibility_modifier)
     name: (type_identifier)
     body: (attr_body
       (attr_key
@@ -216,7 +215,7 @@ fn f(@[other] a: i32, @[json(skip)] inout b: i32, c: i32) {}
 Attributes on the keys of an attribute declaration
 ============================================================
 
-pub attr serialization {
+attr serialization {
     name: str = "",
     @[names_module] with: str = "",
 }
@@ -225,7 +224,6 @@ pub attr serialization {
 
 (source_file
   (attr_declaration
-    (visibility_modifier)
     name: (type_identifier)
     body: (attr_body
       (attr_key

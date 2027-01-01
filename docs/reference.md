@@ -13,15 +13,15 @@ readable versions of the AST kinds (`IFn` → `function_declaration`, `EMethod` 
 - **Items**: `module a.b`, `import "path.ei" [as alias]` (path or package imports,
   `"std/fs"`), dotted imports (`import std.fs [as f]`, `import json`, `import std` as a
   package namespace, groups `import std.{bytes, fs as files, encoding.base64,}` across
-  lines), `[pub] type` records
+  lines), `[private | internal] type` records
   (`{ a: T, b: U }`, comma- or newline-separated) and sum types (`| A | B(x: T, U)`, one per
   line or inline), type aliases (`type Handler = fn(Request) -> Response`,
-  `type Pairs[K, V] = List[(K, V)]`), generics with bounds (`[T: A + alias.B]`), functions with `pub`,
+  `type Pairs[K, V] = List[(K, V)]`), generics with bounds (`[T: A + alias.B]`), functions with `private` or `internal`,
   `extern "c"`, `export`, `unsafe`, `inout` and `self` parameters, `-> T`, `uses cap, ...`
   (signatures may span lines), traits (signatures and default bodies), `impl[T] Trait for T`,
   `impl From[E] for T`,
   `const` / `comptime`, `test "name" { }`.
-- **Eider 0.9**: `pub(pkg)` on items (`pkg` is a word only there), distinct types
+- **Eider 0.9**: distinct types
   (`type Metres = distinct i64`; `distinct` is a word only there), capabilities that name a
   type or one of its methods (`uses R`, `uses R.read`, `uses Self.read`), and generated
   modules (`import users = comptime gen(embed("users.txt"))`).

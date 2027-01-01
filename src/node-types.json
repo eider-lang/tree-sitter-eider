@@ -1376,6 +1376,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "visibility_modifier",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -4014,6 +4024,10 @@
     "named": true
   },
   {
+    "type": "internal",
+    "named": false
+  },
+  {
     "type": "is_enum_type",
     "named": false
   },
@@ -4047,11 +4061,7 @@
     "named": false
   },
   {
-    "type": "pkg",
-    "named": false
-  },
-  {
-    "type": "pub",
+    "type": "private",
     "named": false
   },
   {

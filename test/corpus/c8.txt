@@ -391,7 +391,7 @@ Type aliases (C8.18)
 ============================================================
 
 type Handler = fn(Request) -> Response
-pub type Pairs[K, V] = List[(K, V)]
+type Pairs[K, V] = List[(K, V)]
 type Id = u64
 
 ------------------------------------------------------------
@@ -404,7 +404,6 @@ type Id = u64
         (type_identifier))
       (type_identifier)))
   (type_alias_declaration
-    (visibility_modifier)
     (type_identifier)
     (type_parameters
       (type_parameter

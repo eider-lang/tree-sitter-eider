@@ -1,14 +1,14 @@
 ============================================================
-pub(pkg) visibility (eider-lang #112)
+private and internal (eider-lang #112, #393)
 ============================================================
 
-pub(pkg) type Scale = { by: i64 }
-pub(pkg) const BASE: i64 = 10
-pub(pkg) fn scaled(s: Scale, n: i64) -> i64 { s.by * n + BASE }
-pub(pkg) trait Shape { fn area(self) -> i64 }
-pub(pkg) attr unit { name: str = "" }
-pub(pkg) unsafe fn poke() {}
-pub(pkg) extern "c" fn getpid() -> i32
+internal type Scale = { private by: i64, internal to: i64, private: i64 }
+internal const BASE: i64 = 10
+internal fn scaled(s: Scale, n: i64) -> i64 { s.by * n + BASE }
+internal trait Shape { fn area(self) -> i64 }
+internal attr unit { name: str = "" }
+internal unsafe fn poke() {}
+internal extern "c" fn getpid() -> i32
 
 ------------------------------------------------------------
 
@@ -17,6 +17,14 @@ pub(pkg) extern "c" fn getpid() -> i32
     (visibility_modifier)
     name: (type_identifier)
     body: (record_body
+      (field_declaration
+        (visibility_modifier)
+        name: (field_identifier)
+        type: (type_identifier))
+      (field_declaration
+        (visibility_modifier)
+        name: (field_identifier)
+        type: (type_identifier))
       (field_declaration
         name: (field_identifier)
         type: (type_identifier))))
@@ -104,8 +112,8 @@ Distinct types (eider-lang #111)
 ============================================================
 
 type Metres = distinct i64
-pub type Ratio = distinct f64
-pub(pkg) type UserId = distinct u64
+type Ratio = distinct f64
+internal type UserId = distinct u64
 type Id = distinct ids.Raw
 
 ------------------------------------------------------------
@@ -116,7 +124,6 @@ type Id = distinct ids.Raw
     (distinct_modifier)
     type: (type_identifier))
   (type_alias_declaration
-    (visibility_modifier)
     name: (type_identifier)
     (distinct_modifier)
     type: (type_identifier))
@@ -279,7 +286,7 @@ trait Reader {
 ============================================================
 
 @[track_caller]
-pub fn assert_eq(a: i64, b: i64) { assert a == b }
+fn assert_eq(a: i64, b: i64) { assert a == b }
 
 type Settings = {
     @[config(default = "4")] workers: i64
@@ -304,7 +311,6 @@ const N: usize = comptime SCHEMA.len()
     (attribute
       name: (identifier)))
   (function_declaration
-    (visibility_modifier)
     name: (identifier)
     parameters: (parameters
       (parameter

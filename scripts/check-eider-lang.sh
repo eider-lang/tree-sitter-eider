@@ -25,7 +25,7 @@
 #   bad_parse.ei                                  helper modules that don't parse, imported
 #                                                 by those cases
 #   compiler/tests/check/multi/X.ei               when its recorded diagnostics
-#                                                 (tests/oracle/.../X.check.json) have E0001
+#                                                 (tests/expected/.../X.check.json) have E0001
 #
 # The tree-sitter CLI: `tree-sitter` on PATH, else this repo's node_modules/.bin (npm
 # install), else `npx tree-sitter-cli` from the npm cache (offline). Exits 0 when every
@@ -88,7 +88,7 @@ while read -r f; do
   fi
   case "$rel" in
     compiler/tests/check/multi/*.ei)
-      j="$eider/tests/oracle/${rel%.ei}.check.json"
+      j="$eider/tests/expected/${rel%.ei}.check.json"
       if [ -f "$j" ] && grep -q '"E0001"' "$j"; then echo "$f" >> "$tmp/skip"; fi ;;
   esac
 done < "$tmp/all"
