@@ -37,7 +37,7 @@ keywords=$(printf '%s\n' "$words" | head -n $((last + 1)))
 nk=$(printf '%s\n' "$keywords" | wc -l | tr -d ' ')
 [ "$nk" = $((last + 1)) ] || { echo "gen-lexicon: $intern: found $nk keywords, LAST_KEYWORD says $((last + 1))" >&2; exit 2; }
 ints=$(awk '/^fn int_name\(/ { on = 1 } on && /=> "/ { print } on && /^}/ { exit }' "$types" | grep -o '"[^"]*"' | tr -d '"')
-others=$(grep -E 'let fname = if ty.a == 0 \{ "f32" \} else \{ "f64" \}|sys.lit\("(bool|str)"\)' "$types" | grep -o '"\(f32\|f64\|bool\|str\)"' | tr -d '"' | awk '!s[$0]++')
+others=$(grep -E 'let fname = if ty.a == 0 \{ "f32" \} else \{ "f64" \}|append\(inout out, (sys\.lit\()?"(bool|str)"' "$types" | grep -o '"\(f32\|f64\|bool\|str\)"' | tr -d '"' | awk '!s[$0]++')
 prims=$(printf '%s\n%s\n' "$ints" "$others" | grep -v '^$')
 np=$(printf '%s\n' "$prims" | wc -l | tr -d ' ')
 [ "$np" -ge 10 ] || { echo "gen-lexicon: $types: found only $np primitive types; has the compiler's source changed shape?" >&2; exit 2; }
